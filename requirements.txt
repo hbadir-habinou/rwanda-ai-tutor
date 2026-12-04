@@ -1,0 +1,22 @@
+# Extraction PDF
+pymupdf==1.24.10
+
+# Recherche hybride (dense + lexicale)
+sentence-transformers==3.0.1
+rank-bm25==0.2.2
+numpy==1.26.4
+
+# API
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+python-dotenv==1.0.1
+firebase-admin==6.5.0
+
+# Clients LLM
+google-generativeai==0.8.3
+anthropic==0.39.0
+requests==2.32.3
+
+# Evaluation
+pandas==2.2.3

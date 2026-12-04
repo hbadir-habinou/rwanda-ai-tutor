@@ -1,0 +1,12 @@
+{
+  "_warning": "DRAFT Kinyarwanda - machine-assisted, NOT yet validated by a native speaker. Must be reviewed before any demo. See docs/02_risk_register.md R-04.",
+  "title": "Umwarimu wa Fiziki — Umwaka wa 3",
+  "ask": "Baza ikibazo",
+  "placeholder": "urugero: kuki imodoka iteterera mu mapfundo?",
+  "send": "Ohereza",
+  "thinking": "Ndatekereza...",
+  "source": "Inkomoko",
+  "refused": "Ntabwo nabonye ibi mu nyigisho za Fiziki yo mu mwaka wa gatatu.",
+  "language": "Ururimi",
+  "offline": "Nta murandasi — ibisubizo byemejwe gusa"
+}

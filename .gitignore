@@ -1,0 +1,22 @@
+# Corpus REB : jamais committe (volume + droits). Utiliser scripts/fetch_corpus.sh
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+# Cartes des unites : derivees des PDF par scripts/build_unit_map.py
+data/unit_map_*.json
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Divers
+.DS_Store
+node_modules/
+.ipynb_checkpoints/

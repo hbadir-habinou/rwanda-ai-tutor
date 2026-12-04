@@ -1,0 +1,11 @@
+{
+  "title": "Physics Tutor — Senior 3",
+  "ask": "Ask a question",
+  "placeholder": "e.g. Why does a car skid on a bend?",
+  "send": "Send",
+  "thinking": "Thinking...",
+  "source": "Source",
+  "refused": "I could not find this in the Senior 3 Physics curriculum.",
+  "language": "Language",
+  "offline": "Offline mode — pre-validated answers only"
+}

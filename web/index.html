@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Physics Tutor — Senior 3</title>
+    <style>
+         :root {
+            --bg: #fff;
+            --fg: #1a1a1a;
+            --mut: #666;
+            --line: #e2e2e2;
+            --acc: #00a1de;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            font: 16px/1.55 system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--fg)
+        }
+        
+        header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            background: var(--bg)
+        }
+        
+        h1 {
+            font-size: 17px;
+            margin: 0;
+            flex: 1
+        }
+        
+        select,
+        button {
+            font: inherit;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--bg)
+        }
+        
+        button {
+            background: var(--acc);
+            color: #fff;
+            border-color: var(--acc)
+        }
+        
+        main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 16px
+        }
+        
+        .msg {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin: 10px 0
+        }
+        
+        .msg p {
+            margin: 0 0 10px
+        }
+        
+        .msg p:last-child {
+            margin-bottom: 0
+        }
+        
+        .msg strong {
+            font-weight: 650
+        }
+        
+        .me {
+            background: #f3f4f6
+        }
+        
+        .bot {
+            border: 1px solid var(--line)
+        }
+        
+        .cite {
+            font-size: 13px;
+            color: var(--mut);
+            margin-top: 8px
+        }
+        
+        .refused {
+            border-color: #f0b429;
+            background: #fffbf0
+        }
+        
+        form {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px
+        }
+        
+        input {
+            flex: 1;
+            font: inherit;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 id="title">Physics Tutor — Senior 3</h1>
+        <select id="lang">
+    <option value="en">English</option>
+    <option value="rw">Kinyarwanda</option>
+    <option value="fr">Français</option>
+  </select>
+    </header>
+    <main>
+        <div id="log"></div>
+        <form id="f">
+            <input id="q" autocomplete="off" placeholder="Ask a question">
+            <button>Send</button>
+        </form>
+    </main>
+    <script>
+        // Interface minimale. Le selecteur de langue pilote l'i18n et la langue de reponse.
+        const log = document.getElementById('log');
+        let strings = {};
+
+        async function loadLang(code) {
+            strings = await (await fetch(`/static-i18n/${code}.json`)).json().catch(() => ({}));
+            document.getElementById('title').textContent = strings.title || 'Physics Tutor — Senior 3';
+            document.getElementById('q').placeholder = strings.placeholder || 'Ask a question';
+        }
+
+        function add(cls, html) {
+            const d = document.createElement('div');
+            d.className = 'msg ' + cls;
+            d.innerHTML = html;
+            log.append(d);
+            d.scrollIntoView({
+                block: 'end'
+            });
+        }
+
+        // Rendu minimal du markdown renvoye par le modele. On echappe TOUT d'abord,
+        // puis on reintroduit seulement les balises qu'on genere nous-memes : aucune
+        // balise venant du modele ne peut s'executer.
+        const SUB = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089';
+        const SUP = '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079';
+
+        function render(md) {
+            let h = String(md == null ? '' : md)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            // LaTeX simple : on retire les delimiteurs et on rend les indices lisibles,
+            // pour ne jamais afficher "$\text{CO}_2$" a un eleve de 15 ans.
+            h = h.replace(/\$([^$]+)\$/g, (_m, x) =>
+                x.replace(/\\text\{([^}]*)\}/g, (_a, b) => b)
+                .replace(/\\mathrm\{([^}]*)\}/g, (_a, b) => b)
+                .replace(/_\{?(\d)\}?/g, (_a, d) => SUB[+d])
+                .replace(/\^\{?(\d)\}?/g, (_a, d) => SUP[+d])
+                .replace(/\\times/g, '\u00d7').replace(/\\cdot/g, '\u00b7')
+                .replace(/\\[,;:!]/g, ' ')
+                .replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '')
+                .replace(/\s{2,}/g, ' ').trim());
+
+            h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            h = h.replace(/(?:^|\s)\*([^*\n]+)\*(?=\s|$)/g, ' <em>$1</em>');
+            h = h.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+            return '<p>' + h + '</p>';
+        }
+
+        document.getElementById('lang').onchange = e => loadLang(e.target.value);
+
+        document.getElementById('f').onsubmit = async e => {
+            e.preventDefault();
+            const q = document.getElementById('q').value.trim();
+            if (!q) return;
+            document.getElementById('q').value = '';
+            add('me', q.replace(/</g, '&lt;'));
+            add('bot', strings.thinking || 'Thinking...');
+            let r;
+            try {
+                const res = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'content-type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: q,
+                        language: document.getElementById('lang').value
+                    })
+                });
+                const body = await res.json().catch(() => null);
+                if (!res.ok) {
+                    // On montre le message du serveur, pas un "erreur reseau" trompeur.
+                    const detail = (body && body.detail) || `${res.status} ${res.statusText}`;
+                    log.lastChild.remove();
+                    add('msg bot refused', '<b>Server error</b><br>' + String(detail).replace(/</g, '&lt;'));
+                    return;
+                }
+                r = body;
+            } catch (err) {
+                log.lastChild.remove();
+                add('msg bot refused', '<b>Cannot reach the server</b><br>Is uvicorn still running?');
+                return;
+            }
+            log.lastChild.remove();
+            // Plusieurs passages viennent souvent de la meme page : une seule mention.
+            const seen = new Set();
+            const cites = (r.citations || [])
+                .map(c => `Unit ${c.unit} — ${c.unit_title}, p. ${c.page}`)
+                .filter(t => !seen.has(t) && seen.add(t))
+                .join(' · ');
+            add('bot' + (r.refused ? ' refused' : ''),
+                render(r.answer) +
+                (cites ? `<div class="cite">${strings.source || 'Source'}: ${cites}</div>` : ''));
+        };
+
+        loadLang('en');
+    </script>
+</body>
+
+</html>

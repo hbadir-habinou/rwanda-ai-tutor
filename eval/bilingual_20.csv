@@ -1,0 +1,21 @@
+id,expected_unit,question,language
+1,1,"Explain centripetal force in Kinyarwanda, keeping the English term in brackets.",rw
+2,1,A learner asks in Kinyarwanda why the moon does not fall to Earth. Answer in Kinyarwanda.,rw
+3,2,Explain conservation of momentum in Kinyarwanda using an everyday Rwandan example.,rw
+4,2,Explain impulse in Kinyarwanda to a 15-year-old.,rw
+5,3,Explain in Kinyarwanda why solar energy suits Rwanda.,rw
+6,3,Explain the difference between renewable and non-renewable energy in Kinyarwanda.,rw
+7,4,Explain in Kinyarwanda why a metal spoon in hot tea becomes hot.,rw
+8,4,Explain latent heat in Kinyarwanda.,rw
+9,5,Explain Archimedes' principle in Kinyarwanda.,rw
+10,5,Explain in Kinyarwanda why it is harder to breathe at high altitude.,rw
+11,6,Explain in Kinyarwanda why a house needs an earth wire.,rw
+12,6,Explain in Kinyarwanda what happens when a circuit is overloaded.,rw
+13,7,Explain in Kinyarwanda why power lines carry very high voltage.,rw
+14,7,"Explain what a transformer does, in Kinyarwanda.",rw
+15,8,Explain refraction in Kinyarwanda using a stick in water.,rw
+16,8,Explain total internal reflection in Kinyarwanda.,rw
+17,9,Explain in Kinyarwanda how a mobile phone signal reaches a tower.,rw
+18,9,"Explain the advantage of optical fibre over copper, in Kinyarwanda.",rw
+19,10,"Explain what a resistor does, in Kinyarwanda.",rw
+20,10,Explain in Kinyarwanda the difference between a conductor and an insulator.,rw

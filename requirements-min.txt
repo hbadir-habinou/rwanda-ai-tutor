@@ -1,0 +1,14 @@
+# Installation rapide (~30 Mo) : suffit pour construire un index BM25,
+# lancer l'API et obtenir des reponses citees.
+# Pour la recherche dense, installer ensuite requirements.txt (~2,5 Go, torch).
+
+pymupdf==1.24.10
+rank-bm25==0.2.2
+numpy==1.26.4
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+python-dotenv==1.0.1
+requests==2.32.3
+google-generativeai==0.8.3
+pandas==2.2.3

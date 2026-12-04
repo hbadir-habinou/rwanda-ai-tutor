@@ -1,0 +1,11 @@
+{
+  "title": "Tuteur de physique — Senior 3",
+  "ask": "Pose une question",
+  "placeholder": "ex. pourquoi une voiture derape-t-elle dans un virage ?",
+  "send": "Envoyer",
+  "thinking": "Reflexion...",
+  "source": "Source",
+  "refused": "Je n'ai pas trouve cela dans le programme de physique de Senior 3.",
+  "language": "Langue",
+  "offline": "Mode hors ligne — reponses pre-validees uniquement"
+}
