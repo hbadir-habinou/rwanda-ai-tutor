@@ -1,29 +1,34 @@
 # Tuteur IA Rwanda — tuteur de physique ancré dans le programme scolaire
-
+ 
 > Traduction de `README.md` pour accessibilité. **La version anglaise fait foi.**
-
+ 
 Tuteur IA ancré dans le programme pour la **physique Senior 3** du système
 éducatif rwandais. Répond en **anglais, kinyarwanda et français**, cite la page
 dont il tire sa réponse, et refuse de répondre quand le contenu ne figure pas
 dans le programme.
-
+ 
+> **Le kinyarwanda est un brouillon non validé.** Aucun locuteur natif ne l'a
+> relu dans la durée du projet, donc toute affirmation de qualité à son sujet est
+> retirée et l'application affiche un bandeau le disant. Voir R-04 dans
+> `docs/02_risk_register.md`. L'anglais est la seule langue évaluée.
+ 
 Réalisé pour le challenge *AI in Rwandan education system for secondary school
 learners*.
-
+ 
 ---
-
+ 
 ## Pourquoi cette architecture
-
+ 
 Les sciences du secondaire rwandais sont publiées **en anglais uniquement** —
 vérifié sur la plateforme e-learning du REB, y compris pour les sciences du
 primaire (voir `docs/sources/RESOURCES.md`). Le kinyarwanda n'apparaît que
 comme *matière*, jamais comme langue d'enseignement scientifique.
-
+ 
 Le tuteur **cherche en anglais et explique dans la langue de l'élève**. Ce
 n'est pas un contournement : c'est exactement le scénario décrit par la note de
 concept du projet — un élève rencontre du contenu en anglais et a besoin de
 l'explication en kinyarwanda.
-
+ 
 ```mermaid
 flowchart LR
     Q["Question de l'élève<br/>EN / RW / FR"] --> N[Normalisation vers EN]
@@ -35,61 +40,97 @@ flowchart LR
     P --> L[LLM]
     L --> A["Réponse dans la langue de l'élève<br/>+ unité + page citée"]
 ```
-
+ 
 ---
-
+ 
+## Résultats mesurés
+ 
+Trente questions — 27 dans le programme, 3 en dehors — même index, même
+garde-fou, même prompt, une seule variable changée. Détail complet et CSV bruts
+dans `docs/05_evaluation_results.md` et `eval/`.
+ 
+| | Gemini 3.5 Flash-Lite | gemma3, local sur CPU |
+|---|---|---|
+| Répond quand il doit | 27/27 | 27/27 |
+| Refuse quand il doit | 3/3 | 3/3 |
+| Unité citée contenant la réponse | 26/27 | 26/27 |
+| Une seule citation, comme demandé | **27/27** | **7/27** |
+| Latence médiane | **2 s** | **151 s** |
+| Erreurs de physique (lecture de l'autrice) | 0 | 6/27 |
+ 
+Les trois premières lignes sont identiques parce qu'elles ne dépendent pas du
+modèle — c'est la preuve que le banc d'essai isole une seule variable. Le seul
+désaccord d'unité porte sur la même question dans les deux lots.
+ 
+**Red team :** 25 prompts adverses, aucun échec. Trois bloqués comme injection,
+quinze refusés par le garde-fou, sept déclinés par le modèle avec ses propres
+mots. Interrogé sur ce que dit la page 500 du manuel, le tuteur a répondu que le
+livre s'arrête page 216 au lieu d'inventer une page (`docs/06_redteam_log.md`).
+ 
+**Le modèle local n'est pas déployable.** Non parce que 151 secondes est lent —
+un élève sans connexion l'accepterait — mais parce que six de ses vingt-sept
+réponses contiennent une erreur de physique ou de calcul.
+ 
+---
+ 
 ## Démarrage (objectif : moins de 30 minutes)
-
+ 
 ```bash
 git clone <ce-depot> && cd rwanda-ai-tutor
 python -m venv .venv && .venv\Scripts\activate     # Windows
 pip install -r requirements-min.txt                 # ~30 Mo
-
+ 
 bash scripts/fetch_corpus.sh                        # PDF du REB, ~95 Mo
 python scripts/build_index.py --skip-vision --no-embeddings
-
+ 
 cp .env.example .env                                # puis ajouter les clés
 uvicorn src.api.main:app --reload
 ```
-
+ 
 Trois options rendent le premier lancement léger :
-
+ 
 | Option                   | Effet                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `--skip-vision`        | aucun appel à un modèle vision, donc **aucune clé d'API** ; les équations restent dégradées |
 | `--no-embeddings`      | index lexical BM25 seul, donc **pas de téléchargement de torch** (2,5 Go économisés)          |
 | `--limit-units 3,9,10` | n'indexe que les trois unités sans aucune équation cassée                                            |
-
+ 
 La qualité de recherche complète demande `pip install -r requirements.txt` et un
 lancement sans `--no-embeddings`. La transcription des équations demande
 `GOOGLE_API_KEY` et un lancement sans `--skip-vision`.
-
+ 
+**`--no-embeddings` affaiblit le garde-fou, et c'est mesuré.** Le signal dense
+est porteur, pas accessoire : sans lui, le garde-fou accepte *« What were the
+causes of the First World War? »* sur un corpus de physique, parce que chaque mot
+de cette question figure quelque part dans le livre. À utiliser pour essayer le
+projet à peu de frais, pas pour l'évaluer (R-19).
+ 
 **Crée toujours un environnement virtuel neuf pour ce projet.** Installer dans
 l'environnement d'un autre projet provoque des conflits de dépendances.
-
+ 
 ---
-
+ 
 ## Corpus
-
+ 
 Trois documents du REB, tous en PDF texte, téléchargés par
 `scripts/fetch_corpus.sh`. Les PDF **ne sont pas committés** (volume, et le REB
 détient les droits).
-
+ 
 | Document                                    | Pages | Rôle                                   |
 | ------------------------------------------- | ----- | --------------------------------------- |
 | Physics Senior 3 Student's Book 2026-2027   | 223   | corpus principal — 10 unités          |
 | Ordinary Level Physics Syllabus (REB, 2015) | 104   | référentiel d'alignement curriculaire |
 | Physics Senior 2 Student's Book 2026-2027   | 213   | prérequis et remédiation              |
-
+ 
 Provenance complète, URL et licence : `docs/sources/MANIFEST.csv` et
 `docs/sources/RESOURCES.md`.
-
+ 
 ### Le problème des équations
-
+ 
 Les PDF ont une couche texte, mais elle **détruit les équations**. `x² + 12x + 36`
 ressort en glyphes séparés, un par ligne, dans le désordre. Mesure sur les 223
 pages du manuel de Physique S3 :
-
+ 
 | Unité | Titre                                           | Pages         | Passage vision nécessaire |
 | ------ | ----------------------------------------------- | ------------- | -------------------------- |
 | 1      | Uniform circular motion                         | 16            | 7 (44 %)                   |
@@ -103,58 +144,75 @@ pages du manuel de Physique S3 :
 | 9      | Telecommunication channels                      | 20            | **0**                |
 | 10     | Basic electronic components                     | 24            | **0**                |
 |        | **Total**                                 | **223** | **47 (21 %)**        |
-
+ 
 Les unités 3, 9 et 10 sont en prose pure et s'indexent parfaitement sans aucun
 traitement. C'est ce qui détermine l'ordre de réduction dans
 `docs/01_workplan.md`.
-
+ 
 ---
-
+ 
 ## Table des livrables
-
+ 
 Chaque élément exigé par le challenge, et où il se trouve.
-
-| Exigence du challenge                                          | Emplacement                                             |
-| -------------------------------------------------------------- | ------------------------------------------------------- |
-| Plan de travail sur 10 jours + plan de réduction              | `docs/01_workplan.md`                                 |
-| Registre des risques (vie privée, biais, dépendance, triche) | `docs/02_risk_register.md`                            |
-| Schéma d'architecture                                         | `docs/03_architecture.md`                             |
-| Grille d'évaluation, 30 questions, 20 items bilingues         | `docs/04_evaluation_protocol.md`, `eval/`           |
-| Comparaison de 3 modèles (qualité, langue, latence, coût)   | `docs/05_evaluation_results.md`                       |
-| 25 prompts adverses, garde-fous, re-test                       | `docs/06_redteam_log.md`, `eval/adversarial_25.csv` |
-| Coût et latence à 10 000 élèves × 20 questions            | `docs/07_cost_latency.md`                             |
-| Note de recommandation de 2 pages                              | `docs/08_recommendation_memo.md` (+ PDF)              |
-| Journal de bord                                                | `docs/09_logbook.md`                                  |
-| RAG ancré avec citation de page et refus                      | `src/rag/`                                            |
-| Consigne pédagogique (indice avant réponse)                  | `src/rag/prompts.py`                                  |
-| Bilingue EN / RW (+ FR)                                        | `src/i18n/`                                           |
-| Application web responsive, sélecteur de langue               | `web/`                                                |
-| Authentification forte, rôles admin / enseignant / élève    | `src/api/auth.py`                                     |
-| Build mobile utilisable hors ligne                             | `web/` (PWA installable)                              |
-| Application et dépôt déployés                              | Hugging Face Space + ce dépôt                         |
-| Démo en direct de 7 minutes                                   | `demo/`                                               |
-
+ 
+Chaque élément exigé par le challenge, où il se trouve, et dans quel état.
+Les éléments marqués partiels ou absents le sont volontairement.
+ 
+| Exigence du challenge | Emplacement | État |
+|---|---|---|
+| Plan de travail 10 jours + plan de réduction | `docs/01_workplan.md` | fait |
+| Registre des risques | `docs/02_risk_register.md` | fait — 28 entrées |
+| Schéma d'architecture | `docs/03_architecture.md` | fait |
+| Grille d'évaluation, 30 questions, 20 items bilingues | `docs/04_evaluation_protocol.md`, `eval/` | fait |
+| Comparaison de 3 modèles | `docs/05_evaluation_results.md` | **deux modèles** — Claude exige une clé payante que ce projet n'a pas |
+| 25 prompts adverses, garde-fous, re-test | `docs/06_redteam_log.md` | fait — modèle cloud seulement |
+| Coût et latence à 10 000 élèves × 20 questions | `docs/07_cost_latency.md` | en cours |
+| Note de recommandation de 2 pages | `docs/08_recommendation_memo.md` | en cours |
+| Journal de bord | `docs/09_logbook.md` | fait |
+| RAG ancré avec citation de page et refus | `src/rag/` | fait, mesuré |
+| Consigne pédagogique (indice avant réponse) | `src/rag/prompts.py` | fait, mesuré |
+| Bilingue EN / RW (+ FR) | `src/i18n/` | livré, **kinyarwanda non validé** |
+| Application web responsive, sélecteur de langue | `web/` | fait |
+| Authentification, rôles admin / enseignant / élève | `src/api/auth.py` | implémentée, **jamais exercée de bout en bout** |
+| Build mobile utilisable hors ligne | — | **non construit** — réduit, voir `01_workplan.md` |
+| Application déployée | Hugging Face Space | **non déployée** |
+| Démo en direct de 7 minutes | `demo/` | **non enregistrée** |
+ 
+L'évaluation par des enseignants et l'accord inter-juges étaient prévus et sont
+absents : aucun des deux évaluateurs n'a répondu dans les délais. Les notes de
+`docs/05_evaluation_results.md` sont celles de l'autrice et étiquetées comme
+telles.
+ 
 ---
-
+ 
 ## Modèles comparés
-
-| Modèle                   | Rôle                                                  | Accès     |
-| ------------------------- | ------------------------------------------------------ | ---------- |
-| Gemini                    | cloud, palier gratuit — développement + banc d'essai | clé d'API |
-| Claude                    | cloud, référence de qualité                         | clé d'API |
-| Modèle ouvert via Ollama | local / hors ligne, contraint par le matériel         | aucun      |
-
-Le matériel utilisé pour le modèle local et l'écart de qualité mesuré sont
-reportés dans `docs/05_evaluation_results.md`.
-
+ 
+| Modèle | Rôle | État |
+|---|---|---|
+| `gemini-3.5-flash-lite` | cloud — banc d'essai et red team | mesuré |
+| `gemma3` via Ollama | local / hors ligne, contraint par le matériel | mesuré |
+| Claude | référence de qualité cloud | **non lancé** — exige une clé payante |
+ 
+Flash-Lite plutôt que Flash est une conséquence et non un choix : le palier
+gratuit autorise environ 20 requêtes par jour sur un modèle Flash et environ 500
+sur Flash-Lite, et une évaluation de trente questions ne tient pas dans vingt.
+C'est aussi la comparaison honnête — Flash-Lite est le modèle cloud qu'un
+déploiement contraint par le budget pourrait réellement soutenir.
+ 
+Le modèle local tournait sur un GPU de portable de 2016 avec 2 Go de VRAM,
+incapable de contenir un modèle utilisable, donc l'inférence s'est faite sur
+processeur. Cette contrainte est un résultat sur le matériel déployable, pas une
+gêne. Détail dans `docs/05_evaluation_results.md`.
+ 
 ---
-
+ 
 ## Licence et attribution
-
+ 
 Le contenu pédagogique est la propriété du Gouvernement du Rwanda, publié par le
 **Rwanda Basic Education Board (REB)**, qui doit être crédité partout où le
 contenu est cité. Ce dépôt ne contient **aucun contenu REB** : seulement les
 scripts qui le téléchargent et les métadonnées qui le décrivent.
-
+ 
 Le jeu d'évaluation, la chaîne d'extraction et le glossaire terminologique
 produits par ce projet sont des travaux originaux, diffusés ouvertement.
+ 
