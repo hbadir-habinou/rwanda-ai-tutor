@@ -27,11 +27,12 @@ class Chunk:
     subject: str
     unit: int
     unit_title: str
-    page: int
+    page: int            # index PDF, pour retrouver la source dans le fichier
+    printed_page: int    # numero imprime, celui qu'on montre a l'eleve
     language: str = "en"
 
     def citation(self) -> str:
-        return f"Unit {self.unit} — {self.unit_title}, p. {self.page}"
+        return f"Unit {self.unit} — {self.unit_title}, p. {self.printed_page}"
 
 
 def load_unit_map(path: str | Path) -> list[dict]:
@@ -91,6 +92,7 @@ def build_chunks(pages, unit_map, subject="Physics S3") -> list[Chunk]:
                 unit=u["unit"],
                 unit_title=clean_text(u["title"]).strip(),
                 page=pg.page,
+                printed_page=getattr(pg, "printed_page", pg.page),
             ))
     return out
 

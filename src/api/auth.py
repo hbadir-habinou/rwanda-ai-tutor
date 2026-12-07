@@ -23,12 +23,21 @@ _app = None
 
 
 def _firebase():
+    """Renvoie l'app Firebase, ou None si l'authentification n'est pas configuree.
+
+    firebase-admin ne fait pas partie de requirements-min.txt : quelqu'un qui
+    suit le demarrage rapide du README ne l'a pas installe. Son absence doit
+    faire basculer en mode developpement, pas planter a la premiere question.
+    """
     global _app
     if _app is None:
-        import firebase_admin
-        from firebase_admin import credentials
         path = os.environ.get("FIREBASE_CREDENTIALS")
         if not path or not os.path.exists(path):
+            return None
+        try:
+            import firebase_admin
+            from firebase_admin import credentials
+        except ImportError:
             return None
         _app = firebase_admin.initialize_app(credentials.Certificate(path))
     return _app

@@ -113,6 +113,18 @@
             border: 1px solid var(--line);
             border-radius: 8px
         }
+        /* Avertissement de langue non validee. Le plan promet que le kinyarwanda
+     soit etiquete DANS l'application, pas seulement dans un fichier. */
+        
+        #rwwarn {
+            display: none;
+            margin: 0 0 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #fff4e5;
+            border: 1px solid #f0b357;
+            font-size: 14px
+        }
     </style>
 </head>
 
@@ -124,7 +136,13 @@
     <option value="rw">Kinyarwanda</option>
     <option value="fr">Français</option>
   </select>
+        <select id="prov" title="Model provider">
+    <option value="gemini">Gemini (cloud)</option>
+    <option value="ollama">Ollama (local)</option>
+    <option value="claude">Claude (cloud)</option>
+  </select>
     </header>
+    <p id="rwwarn"></p>
     <main>
         <div id="log"></div>
         <form id="f">
@@ -141,6 +159,18 @@
             strings = await (await fetch(`/static-i18n/${code}.json`)).json().catch(() => ({}));
             document.getElementById('title').textContent = strings.title || 'Physics Tutor — Senior 3';
             document.getElementById('q').placeholder = strings.placeholder || 'Ask a question';
+            // Une langue dont le fichier porte _warning n'a pas ete validee par un
+            // locuteur natif : le dire a l'eleve, dans sa langue et en anglais.
+            const w = document.getElementById('rwwarn');
+            if (strings._warning) {
+                w.textContent = (code === 'rw' ?
+                        "Ururimi rw'Ikinyarwanda ntiruremezwa n'umuvuga wa rwo — DRAFT. " :
+                        "") + "Kinyarwanda here is an unvalidated draft, not reviewed by a " +
+                    "native speaker. Do not rely on it.";
+                w.style.display = 'block';
+            } else {
+                w.style.display = 'none';
+            }
         }
 
         function add(cls, html) {
@@ -199,7 +229,8 @@
                     },
                     body: JSON.stringify({
                         question: q,
-                        language: document.getElementById('lang').value
+                        language: document.getElementById('lang').value,
+                        provider: document.getElementById('prov').value
                     })
                 });
                 const body = await res.json().catch(() => null);
@@ -223,9 +254,27 @@
                 .map(c => `Unit ${c.unit} — ${c.unit_title}, p. ${c.page}`)
                 .filter(t => !seen.has(t) && seen.add(t))
                 .join(' · ');
+            const m = r.meta || {};
+            const dg = r.diagnostic || {};
+
+            // Sur un refus, dire CE QUI manque : verifiable, donc credible.
+            const why = (r.refused && dg.unknown_terms && dg.unknown_terms.length) ?
+                `<div class="cite">Not in the indexed curriculum: ${dg.unknown_terms.join(', ')}` +
+                ` &nbsp;·&nbsp; coverage ${dg.coverage}</div>` :
+                '';
+
+            // Latence decomposee : recherche et modele n'ont pas le meme profil de cout.
+            const timing = m.total_s ?
+                `${m.model || m.provider || ''} · ${m.total_s}s ` +
+                `(retrieval ${m.retrieval_s}s, model ${m.llm_s}s)` :
+                '';
+
+            const foot = [cites ? (strings.source || 'Source') + ': ' + cites : '', timing]
+                .filter(Boolean).join(' &nbsp;·&nbsp; ');
+
             add('bot' + (r.refused ? ' refused' : ''),
-                render(r.answer) +
-                (cites ? `<div class="cite">${strings.source || 'Source'}: ${cites}</div>` : ''));
+                render(r.answer) + why +
+                (foot ? `<div class="cite">${foot}</div>` : ''));
         };
 
         loadLang('en');

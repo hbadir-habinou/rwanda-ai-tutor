@@ -14,6 +14,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+# Une fois le modele d'embedding en cache, inutile d'interroger huggingface.co
+# a chaque lancement : sur reseau lent ou coupe, cela ajoute de longues
+# attentes avant meme de commencer. Mettre HF_HUB_OFFLINE=0 pour le premier
+# telechargement ou pour forcer une mise a jour.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
 from src.ingest.extract import extract_pages, render_page_png          # noqa: E402
 from src.ingest.chunk import build_chunks, load_unit_map, dump         # noqa: E402
 from src.rag.index import HybridIndex                                  # noqa: E402
@@ -148,7 +155,8 @@ def main() -> int:
         verdict = "repond" if passages else "REFUSE"
         print(f"  [{verdict}] bm25={diag['best_bm25']:.2f}  {q}")
         for c in passages:
-            print(f"            Unit {c['unit']} p.{c['page']}  {' '.join(c['text'].split())[:60]}...")
+            print(f"            Unit {c['unit']} p.{c.get('printed_page', c['page'])}"
+                  f" (PDF p.{c['page']})  {' '.join(c['text'].split())[:48]}...")
     return 0
 
 

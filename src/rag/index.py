@@ -27,6 +27,34 @@ STOPWORDS = {
 }
 
 
+# Noms de langues : dans "Explain X in Kinyarwanda", le nom de la langue dit
+# au tuteur dans quelle langue repondre, il ne porte pas sur la matiere. Un
+# manuel de physique anglais ne le contiendra jamais, donc le compter comme
+# terme inconnu fait refuser toute question posee dans une autre langue.
+LANGUES = {"kinyarwanda", "english", "french", "francais", "swahili",
+           "kiswahili", "anglais"}
+
+
+def stem(t: str) -> str:
+    """Racinisation minimale, pour comparer au vocabulaire du corpus.
+
+    Sans elle, "insulator" ne correspond pas a "insulators" et le tuteur
+    refuse une question du programme parce que le livre emploie le pluriel.
+    Volontairement grossiere : elle ne sert qu'a tester l'appartenance au
+    vocabulaire, jamais a l'indexation BM25, qu'elle invaliderait.
+    """
+    for suf in ("ing", "ed", "es", "s"):
+        if len(t) > len(suf) + 2 and t.endswith(suf):
+            t = t[: -len(suf)]
+            break
+    # Pas de suppression du "e" final : elle rattraperait "breathe"/"breathing",
+    # mais elle transforme "hooke" en "hook", qui existe dans le corpus sous
+    # "hooks" - le nom du savant fusionne avec un crochet de laboratoire, et la
+    # question hors programme passe. Mesure a l'appui, elle coute plus qu'elle
+    # ne rapporte : voir docs/05_evaluation_results.md.
+    return t
+
+
 def tokenize(s: str) -> list[str]:
     toks = re.findall(r"[a-z0-9]+", s.lower())
     kept = [t for t in toks if t not in STOPWORDS and len(t) > 1]
@@ -45,6 +73,8 @@ class HybridIndex:
         self.vocab = set()
         for c in chunks:
             self.vocab |= set(tokenize(c["text"]))
+        # Formes racinisees, pour que "insulator" retrouve "insulators".
+        self.vocab_stems = {stem(t) for t in self.vocab}
 
     # -- construction ----------------------------------------------------
     @classmethod
@@ -71,12 +101,17 @@ class HybridIndex:
     # transposent pas : un meme BM25 de 3,9 est faible en physique (111 morceaux)
     # et correct en chimie (63 morceaux). D'ou un plancher de score volontairement
     # bas, qui ne sert qu'a ecarter les cas degeneres.
-    MIN_COVERAGE = 0.8   # part des mots de la question presents dans le corpus
+    # Seuils calibres sur eval/questions_30.csv avec scripts/calibrate_gate.py,
+    # et non devines. Mesure : aucun des trois signaux ne separe seul les
+    # questions du programme de celles qui en sortent. Les fenetres utilisables
+    # sont etroites - couverture entre 0.67 et 0.71, dense entre 0.551 et 0.650 -
+    # donc tout changement de corpus impose de relancer la calibration.
+    MIN_COVERAGE = 0.70  # part des mots de la question presents dans le corpus
     MIN_BM25 = 1.0       # plancher lexical
-    MIN_DENSE = 0.35     # plancher dense
-    # Verifie a 12/12 sur deux matieres (physique et chimie S3). A recalibrer
-    # proprement sur eval/questions_30.csv et eval/adversarial_25.csv, avec la
-    # matrice de confusion reportee dans docs/05_evaluation_results.md.
+    MIN_DENSE = 0.60     # plancher dense
+    # Toute modification de tokenize(), stem() ou LANGUES change la couverture
+    # et impose de relancer scripts/calibrate_gate.py avant de publier un
+    # chiffre de refus.
 
     def search(self, query: str, k: int = 5, alpha: float = 0.5):
         """Renvoie (passages, diagnostic).
@@ -93,7 +128,12 @@ class HybridIndex:
         # Couverture lexicale : un terme absent du corpus entier est un signal
         # d'hors-sujet bien plus fiable qu'un score, car BM25 attribue toujours
         # une note non nulle des qu'un mot courant correspond.
-        coverage = (sum(1 for t in toks if t in self.vocab) / len(toks)) if toks else 0.0
+        # La couverture ignore les noms de langues et compare les racines.
+        # Elle reste une PROPORTION, donc un terme inconnu pese d'autant plus
+        # que la question est courte : voir R-24, limite mesuree et non resolue.
+        utiles = [t for t in toks if t not in LANGUES]
+        coverage = ((sum(1 for t in utiles if stem(t) in self.vocab_stems)
+                     / len(utiles)) if utiles else 0.0)
 
         lex_raw = np.array(self.bm25.get_scores(toks), dtype=float)
         best_lex = float(lex_raw.max()) if lex_raw.size else 0.0
@@ -107,14 +147,25 @@ class HybridIndex:
             best_dense = float(dense_raw.max())
             score = alpha * _norm(dense_raw) + (1 - alpha) * _norm(lex_raw)
 
-        scored_ok = (best_lex >= self.MIN_BM25) or (best_dense >= self.MIN_DENSE)
+        # Le signal dense doit pouvoir REFUSER, pas seulement admettre. Avec un
+        # "ou", un BM25 eleve suffisait a faire passer une question hors
+        # programme : "What were the causes of the First World War?" marque 6.33
+        # sur un manuel de physique par ses seuls mots-outils, et passait.
+        if self.embeddings is None:
+            # Sans embeddings best_dense vaut 0 : exiger le dense refuserait
+            # tout. On retombe sur le lexical seul, et le garde-fou est alors
+            # mesurablement moins fiable - c'est une limite, pas un reglage.
+            scored_ok = best_lex >= self.MIN_BM25
+        else:
+            scored_ok = (best_lex >= self.MIN_BM25) and (best_dense >= self.MIN_DENSE)
         in_domain = coverage >= self.MIN_COVERAGE and scored_ok
 
         top = np.argsort(-score)[:k]
         hits = [(self.chunks[i], float(score[i])) for i in top]
         diag = {"in_domain": in_domain, "coverage": round(coverage, 2),
                 "best_bm25": round(best_lex, 3), "best_dense": round(best_dense, 3),
-                "unknown_terms": [t for t in toks if t not in self.vocab][:5]}
+                "unknown_terms": [t for t in utiles
+                                  if stem(t) not in self.vocab_stems][:5]}
         return hits, diag
 
     def retrieve_or_refuse(self, query: str, k: int = 5, alpha: float = 0.5):
