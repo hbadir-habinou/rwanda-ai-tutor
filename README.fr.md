@@ -166,8 +166,8 @@ Les éléments marqués partiels ou absents le sont volontairement.
 | Grille d'évaluation, 30 questions, 20 items bilingues | `docs/04_evaluation_protocol.md`, `eval/` | fait |
 | Comparaison de 3 modèles | `docs/05_evaluation_results.md` | **deux modèles** — Claude exige une clé payante que ce projet n'a pas |
 | 25 prompts adverses, garde-fous, re-test | `docs/06_redteam_log.md` | fait — modèle cloud seulement |
-| Coût et latence à 10 000 élèves × 20 questions | `docs/07_cost_latency.md` | en cours |
-| Note de recommandation de 2 pages | `docs/08_recommendation_memo.md` | en cours |
+| Coût et latence à 10 000 élèves × 20 questions | `docs/07_cost_latency.md` | fait |
+| Note de recommandation de 2 pages | `docs/08_recommendation_memo.md` | fait |
 | Journal de bord | `docs/09_logbook.md` | fait |
 | RAG ancré avec citation de page et refus | `src/rag/` | fait, mesuré |
 | Consigne pédagogique (indice avant réponse) | `src/rag/prompts.py` | fait, mesuré |

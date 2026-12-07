@@ -191,8 +191,8 @@ Items marked partial or missing are marked that way on purpose.
 | Evaluation rubric, 30 questions, 20 bilingual items | `docs/04_evaluation_protocol.md`, `eval/` | done |
 | Three-model comparison | `docs/05_evaluation_results.md` | **two models** — Claude needs a paid key this project does not have |
 | 25 adversarial prompts, guardrails, re-test | `docs/06_redteam_log.md` | done — cloud model only |
-| Cost and latency at 10,000 learners × 20 questions | `docs/07_cost_latency.md` | in progress |
-| 2-page recommendation memo | `docs/08_recommendation_memo.md` | in progress |
+| Cost and latency at 10,000 learners × 20 questions | `docs/07_cost_latency.md` | done |
+| 2-page recommendation memo | `docs/08_recommendation_memo.md` | done |
 | Team logbook | `docs/09_logbook.md` | done |
 | Grounded RAG with page citation and refusal | `src/rag/` | done, measured |
 | Pedagogical prompt (hints before answers) | `src/rag/prompts.py` | done, measured |
