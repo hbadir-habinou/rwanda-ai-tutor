@@ -3,281 +3,1466 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Physics Tutor — Senior 3</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Senior 3 Physics Tutor</title>
+    <meta name="theme-color" content="#4B35C4">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <style>
          :root {
-            --bg: #fff;
-            --fg: #1a1a1a;
-            --mut: #666;
-            --line: #e2e2e2;
-            --acc: #00a1de;
+            --violet: #4B35C4;
+            --violet-d: #3A28A0;
+            --violet-l: #EEEBFC;
+            --page: #F7F6FB;
+            --card: #FFFFFF;
+            --ink: #16151F;
+            --quiet: #6B6880;
+            --line: #E6E3F0;
+            --amber: #B45309;
+            --amber-bg: #FDF6EC;
+            --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --serif: Charter, Georgia, "Times New Roman", serif;
+            --r: 14px;
+            --shadow: 0 1px 2px rgba(22, 21, 31, .05), 0 6px 20px rgba(22, 21, 31, .05);
         }
         
         * {
             box-sizing: border-box
         }
         
+        html,
         body {
-            margin: 0;
-            font: 16px/1.55 system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--fg)
+            height: 100%;
+            margin: 0
         }
         
-        header {
+        body {
+            background: var(--page);
+            color: var(--ink);
+            font: 16px/1.5 var(--sans);
             display: flex;
-            gap: 12px;
-            align-items: center;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--line);
-            position: sticky;
-            top: 0;
-            background: var(--bg)
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden
         }
         
-        h1 {
-            font-size: 17px;
-            margin: 0;
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: 0;
+            background: none;
+            color: inherit
+        }
+        
+         :focus-visible {
+            outline: 2px solid var(--violet);
+            outline-offset: 2px;
+            border-radius: 6px
+        }
+        /* ---------- barre du haut ---------- */
+        
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
+            flex: none
+        }
+        
+        .icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: var(--quiet);
+            flex: none
+        }
+        
+        .icon:hover {
+            background: var(--page);
+            color: var(--ink)
+        }
+        
+        .name {
+            flex: 1;
+            min-width: 0;
+            font-size: 15px;
+            font-weight: 650;
+            letter-spacing: -.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+        
+        .name small {
+            display: block;
+            font-weight: 400;
+            font-size: 12px;
+            color: var(--quiet);
+            letter-spacing: 0
+        }
+        /* ---------- barre des reglages ---------- */
+        
+        .bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            flex: none;
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
+            overflow-x: auto;
+            scrollbar-width: none
+        }
+        
+        .bar::-webkit-scrollbar {
+            display: none
+        }
+        
+        .pills {
+            display: flex;
+            gap: 3px;
+            background: var(--page);
+            padding: 3px;
+            border-radius: 9px;
+            flex: none
+        }
+        
+        .pill {
+            padding: 5px 11px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--quiet)
+        }
+        
+        .pill[aria-pressed="true"] {
+            background: var(--card);
+            color: var(--violet);
+            box-shadow: 0 1px 2px rgba(22, 21, 31, .08)
+        }
+        
+        .spacer {
             flex: 1
         }
         
-        select,
-        button {
-            font: inherit;
-            padding: 8px 12px;
+        .menubtn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            flex: none;
             border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--bg)
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 550;
+            background: var(--card);
+            white-space: nowrap
         }
         
-        button {
-            background: var(--acc);
-            color: #fff;
-            border-color: var(--acc)
+        .menubtn:hover {
+            border-color: var(--violet);
+            color: var(--violet)
         }
+        
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #16A34A;
+            flex: none
+        }
+        /* ---------- fil de discussion ---------- */
         
         main {
-            max-width: 720px;
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain
+        }
+        
+        .thread {
+            max-width: 44rem;
             margin: 0 auto;
-            padding: 16px
+            padding: 20px 14px 10px
         }
         
-        .msg {
-            padding: 12px 14px;
+        .turn {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px
+        }
+        
+        .turn.mine {
+            justify-content: flex-end
+        }
+        
+        .av {
+            width: 32px;
+            height: 32px;
             border-radius: 10px;
-            margin: 10px 0
+            flex: none;
+            background: var(--violet);
+            display: grid;
+            place-items: center;
+            margin-top: 2px
         }
         
-        .msg p {
-            margin: 0 0 10px
+        .bubble {
+            max-width: min(100%, 36rem)
         }
         
-        .msg p:last-child {
+        .mine .bubble {
+            background: var(--violet);
+            color: #fff;
+            padding: 11px 15px;
+            border-radius: 16px 16px 4px 16px;
+            font-size: 15px;
+            max-width: min(85%, 30rem)
+        }
+        
+        .said {
+            background: var(--card);
+            border-radius: 4px 16px 16px 16px;
+            padding: 15px 17px;
+            box-shadow: var(--shadow)
+        }
+        
+        .said .reply {
+            font-family: var(--serif);
+            font-size: 16.5px;
+            line-height: 1.66
+        }
+        
+        .said .reply p {
+            margin: 0 0 .85em
+        }
+        
+        .said .reply p:last-child {
             margin-bottom: 0
         }
         
-        .msg strong {
+        .said.no .reply {
+            font-family: var(--sans);
+            font-size: 15.5px
+        }
+        /* ---------- la citation : l'element distinctif ---------- */
+        
+        .src {
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 13px;
+            border-top: 1px solid var(--line)
+        }
+        
+        .src+.src {
+            border-top: 0;
+            padding-top: 0;
+            margin-top: 9px
+        }
+        
+        .unit {
+            width: 38px;
+            height: 38px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            background: var(--violet-l);
+            color: var(--violet);
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums
+        }
+        
+        .where {
+            font-size: 13.5px;
+            line-height: 1.35;
+            min-width: 0
+        }
+        
+        .where b {
+            display: block;
             font-weight: 650
         }
         
-        .me {
-            background: #f3f4f6
+        .where span {
+            color: var(--quiet)
         }
         
-        .bot {
-            border: 1px solid var(--line)
+        .no .unit {
+            background: var(--amber-bg);
+            color: var(--amber)
         }
         
-        .cite {
+        .missing {
+            margin-top: 13px;
+            padding: 11px 13px;
+            background: var(--amber-bg);
+            border-radius: 10px;
+            font-size: 13.5px;
+            color: var(--amber);
+            line-height: 1.45
+        }
+        
+        .timing {
+            margin-top: 11px;
+            font-size: 12.5px;
+            color: var(--quiet)
+        }
+        
+        .verify {
+            margin-top: 12px
+        }
+        
+        .verify summary {
             font-size: 13px;
-            color: var(--mut);
-            margin-top: 8px
+            color: var(--violet);
+            font-weight: 600;
+            list-style: none;
+            display: inline-flex;
+            gap: 5px;
+            align-items: center
         }
         
-        .refused {
-            border-color: #f0b429;
-            background: #fffbf0
+        .verify summary::-webkit-details-marker {
+            display: none
         }
         
-        form {
+        .passage {
+            margin-top: 9px;
+            padding: 11px 13px;
+            background: var(--page);
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #3A3850
+        }
+        
+        .passage b {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--violet);
+            font-size: 12px
+        }
+        
+        .fail {
+            background: var(--card);
+            border-left: 3px solid var(--amber);
+            border-radius: 4px 14px 14px 4px;
+            padding: 13px 15px;
+            font-size: 15px;
+            box-shadow: var(--shadow)
+        }
+        
+        .fail b {
+            display: block;
+            margin-bottom: 2px
+        }
+        /* ---------- accueil ---------- */
+        
+        .hello {
+            text-align: center;
+            padding: 26px 6px 10px
+        }
+        
+        .mark {
+            width: 58px;
+            height: 58px;
+            border-radius: 17px;
+            background: var(--violet);
+            display: grid;
+            place-items: center;
+            margin: 0 auto 16px
+        }
+        
+        .hello h1 {
+            margin: 0 0 8px;
+            font-size: 21px;
+            letter-spacing: -.02em
+        }
+        
+        .hello p {
+            margin: 0 auto;
+            max-width: 27rem;
+            color: var(--quiet);
+            font-size: 14.5px;
+            line-height: 1.55
+        }
+        
+        .chips {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
-            margin-top: 16px
+            justify-content: center;
+            margin-top: 22px
         }
         
-        input {
-            flex: 1;
-            font: inherit;
-            padding: 10px 12px;
+        .chip {
+            padding: 9px 14px;
+            background: var(--card);
             border: 1px solid var(--line);
-            border-radius: 8px
+            border-radius: 11px;
+            font-size: 13.5px;
+            text-align: left;
+            box-shadow: var(--shadow)
         }
-        /* Avertissement de langue non validee. Le plan promet que le kinyarwanda
-     soit etiquete DANS l'application, pas seulement dans un fichier. */
         
-        #rwwarn {
-            display: none;
-            margin: 0 0 12px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            background: #fff4e5;
-            border: 1px solid #f0b357;
+        .chip:hover {
+            border-color: var(--violet);
+            color: var(--violet)
+        }
+        /* ---------- zone de saisie ---------- */
+        
+        footer {
+            flex: none;
+            background: var(--card);
+            border-top: 1px solid var(--line);
+            padding: 11px 14px calc(11px + env(safe-area-inset-bottom))
+        }
+        /* Portee limitee a la zone de saisie : un selecteur `form` nu frappait aussi
+   le formulaire de connexion et le mettait sur une ligne. */
+        
+        footer form {
+            max-width: 44rem;
+            margin: 0 auto;
+            display: flex;
+            gap: 9px;
+            align-items: flex-end
+        }
+        
+        textarea {
+            flex: 1;
+            min-width: 0;
+            font: inherit;
+            font-size: 15.5px;
+            resize: none;
+            padding: 11px 14px;
+            max-height: 120px;
+            color: var(--ink);
+            background: var(--page);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            line-height: 1.45
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--violet);
+            background: var(--card)
+        }
+        
+        .send {
+            width: 44px;
+            height: 44px;
+            flex: none;
+            border-radius: 13px;
+            background: var(--violet);
+            color: #fff;
+            display: grid;
+            place-items: center
+        }
+        
+        .send:hover {
+            background: var(--violet-d)
+        }
+        
+        .send:disabled {
+            background: var(--line);
+            color: var(--quiet)
+        }
+        /* ---------- tiroir d'historique ---------- */
+        
+        .scrim {
+            position: fixed;
+            inset: 0;
+            background: rgba(22, 21, 31, .4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .18s;
+            z-index: 20
+        }
+        
+        .scrim.on {
+            opacity: 1;
+            pointer-events: auto
+        }
+        
+        .drawer {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: min(84vw, 310px);
+            background: var(--card);
+            z-index: 21;
+            transform: translateX(-100%);
+            transition: transform .2s ease;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--line)
+        }
+        
+        .drawer.on {
+            transform: none
+        }
+        
+        .drawer header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line)
+        }
+        
+        .drawer h2 {
+            flex: 1;
+            margin: 0;
+            font-size: 14px;
+            font-weight: 650
+        }
+        
+        .newchat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 14px;
+            padding: 11px 13px;
+            background: var(--violet);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 600;
+            width: calc(100% - 28px)
+        }
+        
+        .newchat:hover {
+            background: var(--violet-d)
+        }
+        
+        .hist {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 10px 14px
+        }
+        
+        .hitem {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 11px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.35;
+            color: var(--ink)
+        }
+        
+        .hitem:hover {
+            background: var(--page)
+        }
+        
+        .hitem[aria-current="true"] {
+            background: var(--violet-l);
+            color: var(--violet);
+            font-weight: 600
+        }
+        
+        .hitem small {
+            display: block;
+            color: var(--quiet);
+            font-weight: 400;
+            font-size: 11.5px;
+            margin-top: 2px
+        }
+        
+        .hempty {
+            padding: 14px;
+            color: var(--quiet);
+            font-size: 13px;
+            line-height: 1.5
+        }
+        /* ---------- menus et fenetres ---------- */
+        
+        .pop {
+            position: fixed;
+            z-index: 30;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            box-shadow: 0 10px 36px rgba(22, 21, 31, .16);
+            padding: 5px;
+            min-width: 218px;
+            display: none
+        }
+        
+        .pop.on {
+            display: block
+        }
+        
+        .pop button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 9px 11px;
+            border-radius: 9px;
             font-size: 14px
+        }
+        
+        .pop button:hover {
+            background: var(--page)
+        }
+        
+        .pop button small {
+            display: block;
+            color: var(--quiet);
+            font-size: 12px;
+            margin-top: 1px
+        }
+        
+        .pop button[aria-current="true"] {
+            color: var(--violet);
+            font-weight: 600
+        }
+        
+        .pop hr {
+            border: 0;
+            border-top: 1px solid var(--line);
+            margin: 5px 0
+        }
+        
+        dialog {
+            border: 0;
+            border-radius: 18px;
+            padding: 0;
+            max-width: 23rem;
+            width: calc(100% - 28px);
+            box-shadow: 0 20px 60px rgba(22, 21, 31, .26)
+        }
+        
+        dialog::backdrop {
+            background: rgba(22, 21, 31, .45)
+        }
+        
+        .sheet {
+            display: block;
+            padding: 24px;
+            background: var(--card)
+        }
+        
+        .sheet h2 {
+            margin: 0 0 6px;
+            font-size: 19px;
+            letter-spacing: -.01em
+        }
+        
+        .sheet>p {
+            margin: 0 0 18px;
+            font-size: 14px;
+            color: var(--quiet);
+            line-height: 1.5
+        }
+        
+        .sheet label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 5px
+        }
+        
+        .sheet input {
+            display: block;
+            width: 100%;
+            font: inherit;
+            font-size: 15px;
+            padding: 11px 13px;
+            margin: 0 0 13px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--page);
+            color: var(--ink)
+        }
+        
+        .sheet input:focus {
+            outline: none;
+            border-color: var(--violet);
+            background: var(--card)
+        }
+        
+        .wide {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 600
+        }
+        
+        .primary {
+            background: var(--violet);
+            color: #fff
+        }
+        
+        .primary:hover {
+            background: var(--violet-d)
+        }
+        
+        .ghost {
+            border: 1px solid var(--line);
+            background: var(--card)
+        }
+        
+        .ghost:hover {
+            border-color: var(--violet);
+            color: var(--violet)
+        }
+        
+        .or {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 15px 0;
+            color: var(--quiet);
+            font-size: 12.5px
+        }
+        
+        .or::before,
+        .or::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line)
+        }
+        
+        .err {
+            display: none;
+            margin: 0 0 13px;
+            padding: 10px 12px;
+            background: var(--amber-bg);
+            color: var(--amber);
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.45
+        }
+        
+        .close {
+            position: absolute;
+            top: 13px;
+            right: 13px
+        }
+        
+        .notice {
+            display: none;
+            margin: 0;
+            padding: 10px 14px;
+            background: var(--amber-bg);
+            color: var(--amber);
+            font-size: 13.5px;
+            line-height: 1.45;
+            flex: none;
+            border-bottom: 1px solid #EFDFC6
+        }
+        
+        @media(min-width:900px) {
+            .thread {
+                padding: 28px 20px 12px
+            }
+            .scrim {
+                display: none
+            }
+            body.wide-drawer {
+                padding-left: 310px
+            }
+            body.wide-drawer .drawer {
+                transform: none
+            }
+        }
+        
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none!important
+            }
         }
     </style>
 </head>
 
 <body>
-    <header>
-        <h1 id="title">Physics Tutor — Senior 3</h1>
-        <select id="lang">
-    <option value="en">English</option>
-    <option value="rw">Kinyarwanda</option>
-    <option value="fr">Français</option>
-  </select>
-        <select id="prov" title="Model provider">
-    <option value="gemini">Gemini (cloud)</option>
-    <option value="ollama">Ollama (local)</option>
-    <option value="claude">Claude (cloud)</option>
-  </select>
-    </header>
-    <p id="rwwarn"></p>
-    <main>
-        <div id="log"></div>
-        <form id="f">
-            <input id="q" autocomplete="off" placeholder="Ask a question">
-            <button>Send</button>
-        </form>
-    </main>
-    <script>
-        // Interface minimale. Le selecteur de langue pilote l'i18n et la langue de reponse.
-        const log = document.getElementById('log');
-        let strings = {};
 
-        async function loadLang(code) {
-            strings = await (await fetch(`/static-i18n/${code}.json`)).json().catch(() => ({}));
-            document.getElementById('title').textContent = strings.title || 'Physics Tutor — Senior 3';
-            document.getElementById('q').placeholder = strings.placeholder || 'Ask a question';
-            // Une langue dont le fichier porte _warning n'a pas ete validee par un
-            // locuteur natif : le dire a l'eleve, dans sa langue et en anglais.
-            const w = document.getElementById('rwwarn');
-            if (strings._warning) {
-                w.textContent = (code === 'rw' ?
-                        "Ururimi rw'Ikinyarwanda ntiruremezwa n'umuvuga wa rwo — DRAFT. " :
-                        "") + "Kinyarwanda here is an unvalidated draft, not reviewed by a " +
-                    "native speaker. Do not rely on it.";
-                w.style.display = 'block';
-            } else {
-                w.style.display = 'none';
+    <svg style="display:none">
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/>
+    <path d="M4.5 20c.9-3.7 3.9-5.5 7.5-5.5s6.6 1.8 7.5 5.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h13M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/>
+    <ellipse cx="12" cy="12" rx="4" ry="8.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9l6 6 6-6"/></symbol>
+  <!-- Le tuteur : une page avec son onglet de citation, comme l'icone de
+       l'application. Pas un robot : ce qui parle ici, c'est le manuel. -->
+  <symbol id="i-tutor" viewBox="0 0 32 32">
+    <rect x="8" y="5" width="16" height="22" rx="2.5" fill="#fff"/>
+    <rect x="11" y="9.5" width="10" height="1.8" rx=".9" fill="#C9C3EC"/>
+    <rect x="11" y="13.5" width="10" height="1.8" rx=".9" fill="#C9C3EC"/>
+    <rect x="11" y="17.5" width="6" height="1.8" rx=".9" fill="#C9C3EC"/>
+    <rect x="5" y="18" width="9" height="6" rx="1.8" fill="#FFD166"/>
+  </symbol>
+</svg>
+
+    <div class="scrim" id="scrim"></div>
+
+    <nav class="drawer" id="drawer" aria-label="Conversations">
+        <header>
+            <h2 id="histTitle">Your questions</h2>
+            <button class="icon" id="shut" aria-label="Close"><svg width="19" height="19"><use href="#i-close"/></svg></button>
+        </header>
+        <button class="newchat" id="fresh"><svg width="17" height="17"><use href="#i-plus"/></svg><span id="newLabel">New conversation</span></button>
+        <div class="hist" id="hist"></div>
+    </nav>
+
+    <div class="top">
+        <button class="icon" id="burger" aria-label="Conversations"><svg width="21" height="21"><use href="#i-menu"/></svg></button>
+        <div class="name"><span id="appname">Senior 3 Physics</span><small id="sub"></small></div>
+        <button class="icon" id="acct" aria-label="Account"><svg width="21" height="21"><use href="#i-user"/></svg></button>
+    </div>
+
+    <div class="bar">
+        <svg width="16" height="16" style="color:var(--quiet);flex:none"><use href="#i-globe"/></svg>
+        <div class="pills" id="langs" role="group" aria-label="Language">
+            <button class="pill" data-l="en" aria-pressed="true">EN</button>
+            <button class="pill" data-l="rw" aria-pressed="false">RW</button>
+            <button class="pill" data-l="fr" aria-pressed="false">FR</button>
+        </div>
+        <span class="spacer"></span>
+        <button class="menubtn" id="modelbtn"><span class="dot"></span><span id="modelname">Cloud</span><svg width="14" height="14"><use href="#i-chev"/></svg></button>
+    </div>
+
+    <p class="notice" id="notice"></p>
+
+    <main>
+        <div class="thread" id="thread"></div>
+    </main>
+
+    <footer>
+        <form id="f">
+            <textarea id="q" rows="1" placeholder="Ask about Senior 3 physics" aria-label="Your question"></textarea>
+            <button class="send" id="send" aria-label="Send"><svg width="20" height="20"><use href="#i-send"/></svg></button>
+        </form>
+    </footer>
+
+    <div class="pop" id="modelpop" role="menu">
+        <button data-p="gemini" role="menuitem"><span></span><small></small></button>
+        <button data-p="ollama" role="menuitem"><span></span><small></small></button>
+    </div>
+
+    <div class="pop" id="acctpop" role="menu"></div>
+
+    <dialog id="signin">
+        <div class="sheet" style="position:relative">
+            <button class="icon close" id="x" aria-label="Close"><svg width="18" height="18"><use href="#i-close"/></svg></button>
+            <h2 id="sgTitle">Sign in</h2>
+            <p id="sgWhy"></p>
+            <p class="err" id="err"></p>
+            <button class="wide ghost" id="google" type="button">
+      <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-4H24v7.5h12c-.2 2-1.5 5-4.4 7l6.7 5.2C42.2 36 45 30.6 45 24z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.7-5.2c-1.8 1.3-4.2 2.2-7.8 2.2-6 0-11-4-12.8-9.4l-7 5.4C7.8 41 15.3 46 24 46z"/><path fill="#FBBC05" d="M11.2 28.3A13.6 13.6 0 0 1 10.5 24c0-1.5.3-3 .7-4.3l-7-5.4A22 22 0 0 0 2 24c0 3.5.9 6.9 2.2 9.7z"/><path fill="#EA4335" d="M24 10.4c4.2 0 7.1 1.8 8.7 3.3l6-5.8C34.9 4.5 29.9 2 24 2 15.3 2 7.8 7 4.2 14.3l7 5.4C13 14.4 18 10.4 24 10.4z"/></svg>
+      <span id="sgGoogle">Continue with Google</span></button>
+            <div class="or" id="sgOr">or</div>
+            <form id="pwform">
+                <label for="em" id="sgEmail">Email</label>
+                <input id="em" type="email" autocomplete="username" required>
+                <label for="pw" id="sgPw">Password</label>
+                <input id="pw" type="password" autocomplete="current-password" required>
+                <button class="wide primary" id="go">Sign in</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="/firebase-config.js"></script>
+    <script>
+        const $ = s => document.querySelector(s);
+        const thread = $('#thread');
+
+        // Les trois langues livrees. L'anglais sert aussi de repli : si une cle
+        // manque en francais ou en kinyarwanda, l'eleve voit l'anglais et non le
+        // nom technique de la cle.
+        const LANGUES = ['en', 'rw', 'fr'];
+        const CLE_LANGUE = 'tutor.lang';
+        let strings = {},
+            secours = {},
+            lang = 'en',
+            provider = 'gemini';
+        let jeton = sessionStorage.getItem('idToken') || null,
+            moi = null;
+
+        /* ---------- utilitaires ---------- */
+        // t('cle', {n: 3}) remplace les {marqueurs}. On essaie la langue choisie,
+        // puis l'anglais, puis la cle elle-meme : visible en test, jamais un blanc
+        // silencieux pour l'eleve.
+        const t = (k, v) => {
+            let x = strings[k];
+            if (typeof x !== 'string') x = secours[k];
+            if (typeof x !== 'string') return k;
+            for (const n in (v || {})) x = x.split('{' + n + '}').join(v[n]);
+            return x;
+        };
+        const liste = k => Array.isArray(strings[k]) ? strings[k] :
+            Array.isArray(secours[k]) ? secours[k] : [];
+        const esc = s => String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const ico = (id, n) => `<svg width="${n}" height="${n}"><use href="#${id}"/></svg>`;
+        // Un fichier de langue absent ou un reseau coupe ne doit pas vider
+        // l'interface : on renvoie null et l'appelant garde l'affichage courant.
+        async function recupere(url) {
+            try {
+                const r = await fetch(url, {
+                    cache: 'no-cache'
+                });
+                return r.ok ? await r.json() : null;
+            } catch {
+                return null;
             }
         }
 
-        function add(cls, html) {
-            const d = document.createElement('div');
-            d.className = 'msg ' + cls;
-            d.innerHTML = html;
-            log.append(d);
-            d.scrollIntoView({
-                block: 'end'
+        /* ---------- historique, en local uniquement ---------- */
+        // Les conversations restent dans ce navigateur. Rien n'est envoye nulle part :
+        // un tuteur scolaire ne doit pas accumuler les questions des eleves sur un
+        // serveur sans consentement explicite. Voir R-03 du registre des risques.
+        const CLE = 'tutor.threads';
+        let fils = [],
+            actif = null;
+
+        function lire() {
+            try {
+                fils = JSON.parse(localStorage.getItem(CLE) || '[]');
+            } catch {
+                fils = [];
+            }
+        }
+
+        function ecrire() {
+            try {
+                localStorage.setItem(CLE, JSON.stringify(fils.slice(0, 40)));
+            } catch {}
+        }
+
+        function courant() {
+            let f = fils.find(x => x.id === actif);
+            if (!f) {
+                f = {
+                    id: Date.now().toString(36),
+                    at: Date.now(),
+                    titre: '',
+                    tours: []
+                };
+                fils.unshift(f);
+                actif = f.id;
+            }
+            return f;
+        }
+
+        function quand(ms) {
+            const j = Math.floor((Date.now() - ms) / 86400000);
+            return j < 1 ? t('today') : j < 2 ? t('yesterday') : t('daysAgo', {
+                n: j
             });
         }
 
-        // Rendu minimal du markdown renvoye par le modele. On echappe TOUT d'abord,
-        // puis on reintroduit seulement les balises qu'on genere nous-memes : aucune
-        // balise venant du modele ne peut s'executer.
-        const SUB = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089';
-        const SUP = '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079';
+        function dessineHist() {
+            const h = $('#hist');
+            if (!fils.length) {
+                h.innerHTML = `<p class="hempty">${esc(t('historyEmpty'))}</p>`;
+                return;
+            }
+            h.innerHTML = fils.map(f =>
+                `<button class="hitem" data-id="${f.id}" aria-current="${f.id === actif}">` +
+                esc(f.titre || t('untitled')) + `<small>${esc(quand(f.at))}</small></button>`).join('');
+            h.querySelectorAll('.hitem').forEach(b => b.onclick = () => {
+                actif = b.dataset.id;
+                rejoue();
+                ferme();
+            });
+        }
+
+        // Redessine le fil entier. Appele aussi au changement de langue : les
+        // libelles des citations, des chronos et de l'accueil suivent la langue.
+        // Le texte des reponses deja obtenues reste dans la langue ou le modele
+        // les a redigees ; seule une nouvelle question est posee dans la nouvelle.
+        function rejoue() {
+            const f = fils.find(x => x.id === actif);
+            thread.innerHTML = '';
+            if (!f || !f.tours.length) accueil();
+            else f.tours.forEach(tour => {
+                demande(tour.q);
+                reponse(tour.r);
+            });
+            dessineHist();
+        }
+
+        /* ---------- accueil ---------- */
+        function accueil() {
+            const ex = liste('examples');
+            thread.innerHTML = `<div class="hello">
+    <div class="mark">${ico('i-tutor', 34)}</div>
+    <h1>${esc(t('title'))}</h1>
+    <p>${esc(t('intro'))}</p>
+    <div class="chips">${ex.map(e =>
+      `<button class="chip">${esc(e)}</button>`).join('')}</div></div>`;
+            thread.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+                $('#q').value = c.textContent;
+                envoie();
+            });
+        }
+
+        /* ---------- rendu ---------- */
+        // On echappe TOUT d'abord, puis on reintroduit seulement les balises qu'on
+        // genere nous-memes : aucune balise venant du modele ne peut s'executer.
+        const SUB = '₀₁₂₃₄₅₆₇₈₉';
+        const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
         function render(md) {
-            let h = String(md == null ? '' : md)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-            // LaTeX simple : on retire les delimiteurs et on rend les indices lisibles,
-            // pour ne jamais afficher "$\text{CO}_2$" a un eleve de 15 ans.
+            let h = esc(md);
+            // On ne montre jamais "$\text{CO}_2$" a un eleve de 15 ans.
             h = h.replace(/\$([^$]+)\$/g, (_m, x) =>
-                x.replace(/\\text\{([^}]*)\}/g, (_a, b) => b)
-                .replace(/\\mathrm\{([^}]*)\}/g, (_a, b) => b)
-                .replace(/_\{?(\d)\}?/g, (_a, d) => SUB[+d])
-                .replace(/\^\{?(\d)\}?/g, (_a, d) => SUP[+d])
-                .replace(/\\times/g, '\u00d7').replace(/\\cdot/g, '\u00b7')
-                .replace(/\\[,;:!]/g, ' ')
-                .replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '')
+                x.replace(/\\text\{([^}]*)\}/g, (_a, b) => b).replace(/\\mathrm\{([^}]*)\}/g, (_a, b) => b)
+                .replace(/_\{?(\d)\}?/g, (_a, d) => SUB[+d]).replace(/\^\{?(\d)\}?/g, (_a, d) => SUP[+d])
+                .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+                .replace(/\\[,;:!]/g, ' ').replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '')
                 .replace(/\s{2,}/g, ' ').trim());
-
             h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
             h = h.replace(/(?:^|\s)\*([^*\n]+)\*(?=\s|$)/g, ' <em>$1</em>');
             h = h.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
             return '<p>' + h + '</p>';
         }
+        // Plusieurs passages viennent souvent de la meme page : une seule mention.
+        function sources(l) {
+            const vu = new Set();
+            return (l || []).filter(c => {
+                    const k = c.unit + '|' + c.page;
+                    return !vu.has(k) && vu.add(k);
+                })
+                .map(c => `<div class="src"><span class="unit">${esc(c.unit)}</span>` +
+                    `<span class="where"><b>${esc(c.unit_title)}</b>` +
+                    `<span>${esc(t('page'))} ${esc(c.page)}</span>` +
+                    `</span></div>`).join('');
+        }
 
-        document.getElementById('lang').onchange = e => loadLang(e.target.value);
+        function demande(q) {
+            const d = document.createElement('div');
+            d.className = 'turn mine';
+            d.innerHTML = `<div class="bubble">${esc(q)}</div>`;
+            thread.append(d);
+            d.scrollIntoView({
+                block: 'end'
+            });
+        }
 
-        document.getElementById('f').onsubmit = async e => {
+        function bulle(cls, html) {
+            const d = document.createElement('div');
+            d.className = 'turn';
+            d.innerHTML = `<div class="av">${ico('i-tutor',21)}</div>` +
+                `<div class="bubble ${cls}">${html}</div>`;
+            thread.append(d);
+            d.scrollIntoView({
+                block: 'end'
+            });
+            return d.querySelector('.bubble');
+        }
+
+        function reponse(r) {
+            const dg = r.diagnostic || {},
+                m = r.meta || {};
+            // Sur un refus, dire CE QUI manque : verifiable, donc credible.
+            const manque = (r.refused && dg.unknown_terms && dg.unknown_terms.length) ?
+                `<p class="missing"><b>${esc(t('notFound'))}</b> ` +
+                esc(dg.unknown_terms.join(', ')) + `.</p>` : '';
+            // Reserve a teacher / admin : le serveur n'envoie passages qu'a eux.
+            const verif = (r.passages && r.passages.length) ?
+                `<details class="verify"><summary>${ico('i-chev',13)}` +
+                esc(r.passages.length > 1 ?
+                    t('showMany', {
+                        n: r.passages.length
+                    }) : t('showOne')) +
+                `</summary>` +
+                r.passages.map(x => `<div class="passage"><b>` +
+                    esc(t('unitPage', {
+                        unit: x.unit,
+                        page: x.page
+                    })) + `</b>` + esc(x.text).slice(0, 600) + `</div>`).join('') +
+                `</details>` : '';
+            // Recherche et modele n'ont pas le meme profil de cout : on les separe.
+            const chrono = m.total_s ?
+                `<p class="timing">${esc(t('answeredIn', {
+        model: m.model || m.provider || '', total: m.total_s,
+        search: m.retrieval_s }))}</p>` : '';
+            bulle('said' + (r.refused ? ' no' : ''),
+                `<div class="reply">${render(r.answer)}</div>` +
+                manque + sources(r.citations) + verif + chrono);
+        }
+
+        /* ---------- langue ---------- */
+        // Tout le texte fixe de l'interface passe par la, sinon changer de langue ne
+        // traduit que les reponses et laisse les boutons en anglais. Les aria-label
+        // en font partie : un lecteur d'ecran doit parler la langue de l'eleve.
+        function traduisChrome() {
+            document.documentElement.lang = lang;
+            document.title = t('docTitle');
+            $('#appname').textContent = t('appName');
+            $('#sub').textContent = (moi && moi.email) ?
+                `${moi.email}, ${moi.role}` : t('subtitle');
+            $('#q').placeholder = t('placeholder');
+            $('#q').setAttribute('aria-label', t('yourQuestion'));
+            $('#send').setAttribute('aria-label', t('send'));
+            $('#burger').setAttribute('aria-label', t('history'));
+            $('#acct').setAttribute('aria-label', t('account'));
+            $('#shut').setAttribute('aria-label', t('close'));
+            $('#x').setAttribute('aria-label', t('close'));
+            $('#drawer').setAttribute('aria-label', t('history'));
+            $('#langs').setAttribute('aria-label', t('language'));
+            $('#histTitle').textContent = t('history');
+            $('#newLabel').textContent = t('newChat');
+            $('#sgTitle').textContent = t('signIn');
+            $('#sgWhy').textContent = t('signInWhy');
+            $('#sgGoogle').textContent = t('withGoogle');
+            $('#sgOr').textContent = t('or');
+            $('#sgEmail').textContent = t('email');
+            $('#sgPw').textContent = t('password');
+            $('#go').textContent = t('signIn');
+            const m = $('#modelpop').querySelectorAll('button');
+            m[0].querySelector('span').textContent = t('modelCloud');
+            m[0].querySelector('small').textContent = t('modelCloudHint');
+            m[1].querySelector('span').textContent = t('modelLocal');
+            m[1].querySelector('small').textContent = t('modelLocalHint');
+            $('#modelname').textContent = provider === 'ollama' ? t('modelLocal') : t('modelCloud');
+        }
+
+        // Une langue dont le fichier porte _warning n'a pas ete validee par un
+        // locuteur natif : le dire a l'eleve, dans sa langue et en anglais.
+        function bandeau(erreur) {
+            const n = $('#notice');
+            if (erreur) {
+                n.textContent = t('errLang');
+                n.style.display = 'block';
+                return;
+            }
+            if (strings._warning) {
+                n.textContent = (lang === 'rw' ?
+                        "Ikinyarwanda cyo hano ntikiremezwa n'umuvuga warwo. " : '') +
+                    'Kinyarwanda here is an unvalidated draft. No native speaker has ' +
+                    'reviewed it, so do not rely on the wording.';
+                n.style.display = 'block';
+            } else n.style.display = 'none';
+        }
+
+        // La langue choisie est retenue sur cet appareil : un eleve qui travaille en
+        // kinyarwanda ne doit pas la rechoisir a chaque ouverture.
+        function langueInitiale() {
+            let m = null;
+            try {
+                m = localStorage.getItem(CLE_LANGUE);
+            } catch {}
+            if (LANGUES.includes(m)) return m;
+            const n = (navigator.language || 'en').slice(0, 2).toLowerCase();
+            return LANGUES.includes(n) ? n : 'en';
+        }
+
+        async function charge(code) {
+            const recu = await recupere(`/static-i18n/${code}.json`);
+            if (!recu) {
+                bandeau(true);
+                return;
+            }
+            lang = code;
+            strings = recu;
+            try {
+                localStorage.setItem(CLE_LANGUE, code);
+            } catch {}
+            $('#langs').querySelectorAll('.pill').forEach(p =>
+                p.setAttribute('aria-pressed', String(p.dataset.l === code)));
+            traduisChrome();
+            bandeau(false);
+            rejoue();
+        }
+        $('#langs').onclick = e => {
+            const b = e.target.closest('.pill');
+            if (b && b.dataset.l !== lang) charge(b.dataset.l);
+        };
+
+        /* ---------- menus ---------- */
+        function place(pop, btn) {
+            const r = btn.getBoundingClientRect();
+            pop.classList.add('on');
+            const w = pop.offsetWidth;
+            pop.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+            pop.style.top = (r.bottom + 6) + 'px';
+        }
+
+        function fermePops() {
+            document.querySelectorAll('.pop').forEach(p =>
+                p.classList.remove('on'));
+        }
+        addEventListener('click', e => {
+            if (!e.target.closest('.pop,.menubtn,#acct')) fermePops();
+        });
+        addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                fermePops();
+                ferme();
+            }
+        });
+
+        $('#modelbtn').onclick = () => {
+            const p = $('#modelpop');
+            if (p.classList.contains('on')) return fermePops();
+            fermePops();
+            p.querySelectorAll('button').forEach(b =>
+                b.setAttribute('aria-current', String(b.dataset.p === provider)));
+            place(p, $('#modelbtn'));
+        };
+        $('#modelpop').onclick = e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            provider = b.dataset.p;
+            $('#modelname').textContent = b.querySelector('span').textContent;
+            fermePops();
+        };
+
+        /* ---------- tiroir ---------- */
+        function ouvre() {
+            $('#drawer').classList.add('on');
+            $('#scrim').classList.add('on');
+        }
+
+        function ferme() {
+            $('#drawer').classList.remove('on');
+            $('#scrim').classList.remove('on');
+        }
+        $('#burger').onclick = ouvre;
+        $('#shut').onclick = ferme;
+        $('#scrim').onclick = ferme;
+        $('#fresh').onclick = () => {
+            actif = null;
+            courant();
+            thread.innerHTML = '';
+            accueil();
+            dessineHist();
+            ferme();
+        };
+
+        /* ---------- authentification ---------- */
+        // Email et mot de passe passent par l'API REST : pas de SDK a charger, donc
+        // rien a mettre en cache et aucune version a suivre. Google exige le SDK, qui
+        // n'est charge QUE si on clique dessus - et son echec ne casse rien d'autre.
+        const entetes = base => {
+            const h = Object.assign({}, base);
+            if (jeton) h.authorization = 'Bearer ' + jeton;
+            return h;
+        };
+
+        async function quiSuisJe() {
+            try {
+                const r = await fetch('/me', {
+                    headers: entetes()
+                });
+                moi = r.ok ? await r.json() : null;
+            } catch {
+                moi = null;
+            }
+            $('#sub').textContent = (moi && moi.email) ?
+                `${moi.email}, ${moi.role}` : t('subtitle');
+        }
+        $('#acct').onclick = () => {
+            const p = $('#acctpop');
+            if (p.classList.contains('on')) return fermePops();
+            fermePops();
+            const dispo = window.FIREBASE && window.FIREBASE.apiKey;
+            p.innerHTML = !dispo ?
+                `<button disabled>${esc(t('noAuth'))}<small>${esc(t('noAuthHint'))}</small></button>` :
+                (moi && moi.email) ?
+                `<button disabled>${esc(moi.email)}` +
+                `<small>${esc(t('signedInAs', {role: moi.role}))}</small></button>` +
+                `<hr><button id="out">${esc(t('signOut'))}</button>` :
+                `<button id="in">${esc(t('signIn'))}` +
+                `<small>${esc(t('signInHint'))}</small></button>`;
+            place(p, $('#acct'));
+            const i = p.querySelector('#in'),
+                o = p.querySelector('#out');
+            if (i) i.onclick = () => {
+                fermePops();
+                $('#err').style.display = 'none';
+                $('#signin').showModal();
+            };
+            if (o) o.onclick = () => {
+                jeton = null;
+                moi = null;
+                sessionStorage.removeItem('idToken');
+                fermePops();
+                quiSuisJe();
+            };
+        };
+        $('#x').onclick = () => $('#signin').close();
+
+        function echec(m) {
+            const e = $('#err');
+            e.textContent = String(m).replace(/_/g, ' ').toLowerCase();
+            e.style.display = 'block';
+        }
+
+        $('#pwform').onsubmit = async e => {
             e.preventDefault();
-            const q = document.getElementById('q').value.trim();
+            $('#err').style.display = 'none';
+            try {
+                const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' +
+                    'signInWithPassword?key=' + encodeURIComponent(window.FIREBASE.apiKey), {
+                        method: 'POST',
+                        headers: {
+                            'content-type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: $('#em').value,
+                            password: $('#pw').value,
+                            returnSecureToken: true
+                        })
+                    });
+                const d = await r.json();
+                if (!r.ok) return echec((d.error && d.error.message) || t('errSignIn'));
+                jeton = d.idToken;
+                sessionStorage.setItem('idToken', jeton);
+                $('#pw').value = '';
+                $('#signin').close();
+                quiSuisJe();
+            } catch {
+                echec(t('errSignIn'));
+            }
+        };
+
+        $('#google').onclick = async () => {
+            $('#err').style.display = 'none';
+            try {
+                const V = 'https://www.gstatic.com/firebasejs/13.1.0/';
+                const [{
+                    initializeApp
+                }, A] = await Promise.all([
+                    import (V + 'firebase-app.js'), import (V + 'firebase-auth.js')
+                ]);
+                const app = initializeApp({
+                    apiKey: window.FIREBASE.apiKey,
+                    authDomain: window.FIREBASE.projectId + '.firebaseapp.com'
+                });
+                const res = await A.signInWithPopup(A.getAuth(app), new A.GoogleAuthProvider());
+                jeton = await res.user.getIdToken();
+                sessionStorage.setItem('idToken', jeton);
+                $('#signin').close();
+                quiSuisJe();
+            } catch (e) {
+                // Hors ligne, le SDK ne se charge pas : le dire, et laisser le mot de passe.
+                echec(navigator.onLine ? ((e && e.code) || 'Google sign-in failed') :
+                    t('errGoogleOffline'));
+            }
+        };
+
+        /* ---------- envoi ---------- */
+        const ta = $('#q');
+        ta.addEventListener('input', () => {
+            ta.style.height = 'auto';
+            ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+        });
+        ta.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                envoie();
+            }
+        });
+        $('#f').onsubmit = e => {
+            e.preventDefault();
+            envoie();
+        };
+
+        async function envoie() {
+            const q = ta.value.trim();
             if (!q) return;
-            document.getElementById('q').value = '';
-            add('me', q.replace(/</g, '&lt;'));
-            add('bot', strings.thinking || 'Thinking...');
+            ta.value = '';
+            ta.style.height = 'auto';
+            $('#send').disabled = true;
+            const f = courant();
+            if (!f.titre) {
+                f.titre = q.slice(0, 58);
+                f.at = Date.now();
+            }
+            if (thread.querySelector('.hello')) thread.innerHTML = '';
+            demande(q);
+            const attente = bulle('said', `<p class="timing" style="margin:0">` +
+                esc(t('thinking')) + `</p>`);
+
             let r;
             try {
                 const res = await fetch('/ask', {
                     method: 'POST',
-                    headers: {
+                    headers: entetes({
                         'content-type': 'application/json'
-                    },
+                    }),
                     body: JSON.stringify({
                         question: q,
-                        language: document.getElementById('lang').value,
-                        provider: document.getElementById('prov').value
+                        language: lang,
+                        provider
                     })
                 });
                 const body = await res.json().catch(() => null);
                 if (!res.ok) {
                     // On montre le message du serveur, pas un "erreur reseau" trompeur.
-                    const detail = (body && body.detail) || `${res.status} ${res.statusText}`;
-                    log.lastChild.remove();
-                    add('msg bot refused', '<b>Server error</b><br>' + String(detail).replace(/</g, '&lt;'));
+                    attente.className = 'bubble fail';
+                    attente.innerHTML = `<b>${esc(t('errRefused'))}</b>` +
+                        esc((body && body.detail) || res.status + ' ' + res.statusText);
+                    $('#send').disabled = false;
                     return;
                 }
                 r = body;
-            } catch (err) {
-                log.lastChild.remove();
-                add('msg bot refused', '<b>Cannot reach the server</b><br>Is uvicorn still running?');
+            } catch {
+                attente.className = 'bubble fail';
+                attente.innerHTML = navigator.onLine ?
+                    `<b>${esc(t('errNoAnswer'))}</b>${esc(t('errNoAnswerHint'))}` :
+                    `<b>${esc(t('errOffline'))}</b>${esc(t('errOfflineHint'))}`;
+                $('#send').disabled = false;
                 return;
             }
-            log.lastChild.remove();
-            // Plusieurs passages viennent souvent de la meme page : une seule mention.
-            const seen = new Set();
-            const cites = (r.citations || [])
-                .map(c => `Unit ${c.unit} — ${c.unit_title}, p. ${c.page}`)
-                .filter(t => !seen.has(t) && seen.add(t))
-                .join(' · ');
-            const m = r.meta || {};
-            const dg = r.diagnostic || {};
+            attente.closest('.turn').remove();
+            reponse(r);
+            f.tours.push({
+                q,
+                r
+            });
+            ecrire();
+            dessineHist();
+            $('#send').disabled = false;
+            ta.focus();
+        }
 
-            // Sur un refus, dire CE QUI manque : verifiable, donc credible.
-            const why = (r.refused && dg.unknown_terms && dg.unknown_terms.length) ?
-                `<div class="cite">Not in the indexed curriculum: ${dg.unknown_terms.join(', ')}` +
-                ` &nbsp;·&nbsp; coverage ${dg.coverage}</div>` :
-                '';
-
-            // Latence decomposee : recherche et modele n'ont pas le meme profil de cout.
-            const timing = m.total_s ?
-                `${m.model || m.provider || ''} · ${m.total_s}s ` +
-                `(retrieval ${m.retrieval_s}s, model ${m.llm_s}s)` :
-                '';
-
-            const foot = [cites ? (strings.source || 'Source') + ': ' + cites : '', timing]
-                .filter(Boolean).join(' &nbsp;·&nbsp; ');
-
-            add('bot' + (r.refused ? ' refused' : ''),
-                render(r.answer) + why +
-                (foot ? `<div class="cite">${foot}</div>` : ''));
-        };
-
-        loadLang('en');
+        /* ---------- demarrage ---------- */
+        lire();
+        actif = fils[0] && fils[0].id || null;
+        (async () => {
+            // L'anglais d'abord : il sert de repli pour toute cle manquante ailleurs.
+            secours = await recupere('/static-i18n/en.json') || {};
+            // quiSuisJe avant charge : le sous-titre affiche le compte connecte s'il
+            // y en a un, et traduisChrome le reprend ensuite dans la bonne langue.
+            await quiSuisJe();
+            await charge(langueInitiale());
+        })();
+        if (innerWidth >= 900) document.body.classList.add('wide-drawer');
+        if ('serviceWorker' in navigator)
+            addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     </script>
 </body>
 

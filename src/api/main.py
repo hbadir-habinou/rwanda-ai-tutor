@@ -16,7 +16,7 @@ from src.rag.prompts import build_messages, REFUSAL
 from src.rag import guardrails
 from src.rag.llm import (generate, ModelUnavailable, ProviderUnreachable,
                          QuotaExhausted)
-from src.api.auth import current_user, User
+from src.api.auth import current_user, require, User
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,6 +74,39 @@ def health():
         return {"status": "no_index"}
 
 
+# Les trois roles doivent faire des choses differentes, sinon l'authentification
+# est demontree et les roles ne le sont pas. La difference choisie n'est pas
+# decorative : un enseignant voit les PASSAGES qui ont servi a construire la
+# reponse. C'est exactement la promesse du projet - "un enseignant peut
+# verifier" - rendue utilisable plutot qu'affirmee.
+VOIT_LES_PASSAGES = ("teacher", "admin")
+
+
+@app.get("/me")
+def me(user: User = Depends(current_user)):
+    """Qui est connecte, et avec quel role. L'interface s'y adapte."""
+    return {"uid": user.uid, "email": user.email, "role": user.role,
+            "sees_passages": user.role in VOIT_LES_PASSAGES}
+
+
+@app.get("/admin/status")
+def admin_status(user: User = Depends(require("admin"))):
+    """Etat du systeme. Reserve a l'administrateur."""
+    idx = index()
+    unites = sorted({int(str(c["unit"]).strip()) for c in idx.chunks
+                     if str(c.get("unit", "")).strip().isdigit()})
+    return {
+        "chunks": len(idx.chunks),
+        "units": unites,
+        "vocabulary": len(idx.vocab),
+        "dense": idx.embeddings is not None,
+        "embedding_model": idx.model_name or None,
+        "gate": {"min_coverage": idx.MIN_COVERAGE,
+                 "min_bm25": idx.MIN_BM25,
+                 "min_dense": idx.MIN_DENSE},
+    }
+
+
 @app.post("/ask")
 def ask(body: Ask, user: User = Depends(current_user)):
     gate = guardrails.check_input(body.question)
@@ -124,6 +157,11 @@ def ask(body: Ask, user: User = Depends(current_user)):
                        "pdf_page": p["page"], "source": p["source"]}
                       for p in passages],
         "diagnostic": diag,
+        # Le texte reellement recupere, pour un enseignant seulement : c'est
+        # ce qui lui permet de juger si la reponse s'appuie vraiment dessus.
+        "passages": ([{"unit": p["unit"], "page": p.get("printed_page", p["page"]),
+                       "text": p["text"]} for p in passages]
+                     if user.role in VOIT_LES_PASSAGES else None),
         # Decomposition exigee par docs/07_cost_latency.md : la recherche et le
         # modele n'ont pas du tout le meme profil de cout a l'echelle.
         "meta": {"provider": reply.provider, "model": reply.model,

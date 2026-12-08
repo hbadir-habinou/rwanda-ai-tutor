@@ -8,6 +8,14 @@ data/unit_map_*.json
 
 # Secrets
 .env
+# Cle de compte de service Firebase : acces ADMIN complet au projet. Poussee
+# sur un depot public elle reste dans l'historique meme apres suppression,
+# et doit alors etre revoquee, pas seulement effacee.
+*firebase-adminsdk*.json
+serviceAccountKey.json
+secrets/
+# Sauvegardes de scripts/retry_refused.py
+*.bak
 
 # Python
 __pycache__/

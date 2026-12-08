@@ -52,6 +52,14 @@ def current_user(request: Request) -> User:
             return User("dev-user", None, "student")
         raise HTTPException(503, "Firebase non configure")
 
+    # Firebase configure mais aucun jeton presente : c'est un eleve qui n'a
+    # pas de compte, pas une tentative d'intrusion. Le refuser casserait
+    # l'usage principal du produit. Un jeton INVALIDE, lui, est rejete.
+    if not token:
+        if os.environ.get("ALLOW_ANONYMOUS", "1") == "1":
+            return User("anonymous", None, "student")
+        raise HTTPException(401, "Authentification requise")
+
     from firebase_admin import auth as fb_auth
     try:
         claims = fb_auth.verify_id_token(token)
