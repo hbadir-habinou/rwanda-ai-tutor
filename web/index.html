@@ -892,10 +892,6 @@
             <h2 id="sgTitle">Sign in</h2>
             <p id="sgWhy"></p>
             <p class="err" id="err"></p>
-            <button class="wide ghost" id="google" type="button">
-      <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-4H24v7.5h12c-.2 2-1.5 5-4.4 7l6.7 5.2C42.2 36 45 30.6 45 24z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.7-5.2c-1.8 1.3-4.2 2.2-7.8 2.2-6 0-11-4-12.8-9.4l-7 5.4C7.8 41 15.3 46 24 46z"/><path fill="#FBBC05" d="M11.2 28.3A13.6 13.6 0 0 1 10.5 24c0-1.5.3-3 .7-4.3l-7-5.4A22 22 0 0 0 2 24c0 3.5.9 6.9 2.2 9.7z"/><path fill="#EA4335" d="M24 10.4c4.2 0 7.1 1.8 8.7 3.3l6-5.8C34.9 4.5 29.9 2 24 2 15.3 2 7.8 7 4.2 14.3l7 5.4C13 14.4 18 10.4 24 10.4z"/></svg>
-      <span id="sgGoogle">Continue with Google</span></button>
-            <div class="or" id="sgOr">or</div>
             <form id="pwform">
                 <label for="em" id="sgEmail">Email</label>
                 <input id="em" type="email" autocomplete="username" required>
@@ -921,6 +917,8 @@
             lang = 'en',
             provider = 'gemini';
         let jeton = sessionStorage.getItem('idToken') || null,
+            rafraichisseur = sessionStorage.getItem('refreshToken') || null,
+            expire = Number(sessionStorage.getItem('tokenExp') || 0),
             moi = null;
 
         /* ---------- utilitaires ---------- */
@@ -1290,8 +1288,6 @@
             $('#wipe').textContent = t('clearHistory');
             $('#sgTitle').textContent = t('signIn');
             $('#sgWhy').textContent = t('signInWhy');
-            $('#sgGoogle').textContent = t('withGoogle');
-            $('#sgOr').textContent = t('or');
             $('#sgEmail').textContent = t('email');
             $('#sgPw').textContent = t('password');
             $('#go').textContent = t('signIn');
@@ -1425,18 +1421,80 @@
 
         /* ---------- authentification ---------- */
         // Email et mot de passe passent par l'API REST : pas de SDK a charger, donc
-        // rien a mettre en cache et aucune version a suivre. Google exige le SDK, qui
-        // n'est charge QUE si on clique dessus - et son echec ne casse rien d'autre.
-        const entetes = base => {
+        // rien a mettre en cache et aucune version a suivre. La connexion Google a
+        // ete retiree : l'inscription est fermee et seuls trois comptes existent,
+        // alors qu'un bouton Google aurait laisse n'importe qui s'en creer un.
+        // Un jeton Firebase expire au bout d'une heure. Le figer a la connexion
+        // suffit pour une demonstration de cinq minutes et casse tout le reste :
+        // passee la premiere heure de cours, le serveur refuse chaque question et
+        // l'eleve ne lit qu'un refus sans cause. On garde donc aussi le jeton de
+        // rafraichissement, et on renouvelle avant l'echeance.
+        function poseJeton(id, refresh, duree) {
+            jeton = id || null;
+            if (refresh) rafraichisseur = refresh;
+            // Deux minutes de marge : une requete partie juste avant l'echeance
+            // arriverait apres.
+            expire = id ? Date.now() + (Number(duree || 3600) - 120) * 1000 : 0;
+            if (jeton) sessionStorage.setItem('idToken', jeton);
+            else sessionStorage.removeItem('idToken');
+            if (rafraichisseur) sessionStorage.setItem('refreshToken', rafraichisseur);
+            sessionStorage.setItem('tokenExp', String(expire));
+        }
+
+        function oublieJeton() {
+            jeton = null;
+            rafraichisseur = null;
+            expire = 0;
+            sessionStorage.removeItem('idToken');
+            sessionStorage.removeItem('refreshToken');
+            sessionStorage.removeItem('tokenExp');
+        }
+
+        async function jetonFrais() {
+            if (!jeton) return null;
+            // Pas d'echeance connue : jeton d'avant ce correctif, donc traite
+            // comme perime. Mieux vaut une reconnexion qu'un refus inexplicable.
+            if (expire && Date.now() < expire) return jeton;
+            if (!rafraichisseur || !(window.FIREBASE && window.FIREBASE.apiKey)) {
+                oublieJeton();
+                setTimeout(quiSuisJe, 0);
+                return null;
+            }
+            try {
+                const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' +
+                    encodeURIComponent(window.FIREBASE.apiKey), {
+                        method: 'POST',
+                        headers: {
+                            'content-type': 'application/x-www-form-urlencoded'
+                        },
+                        body: 'grant_type=refresh_token&refresh_token=' +
+                            encodeURIComponent(rafraichisseur)
+                    });
+                const d = await r.json();
+                if (!r.ok || !d.id_token) throw new Error('refresh');
+                poseJeton(d.id_token, d.refresh_token, d.expires_in);
+                return jeton;
+            } catch {
+                // Session perdue : on repasse en visiteur plutot que d'envoyer un
+                // jeton mort. L'eleve continue de poser ses questions, il perd
+                // seulement ce que son role ajoutait.
+                oublieJeton();
+                setTimeout(quiSuisJe, 0);
+                return null;
+            }
+        }
+
+        const entetes = async base => {
             const h = Object.assign({}, base);
-            if (jeton) h.authorization = 'Bearer ' + jeton;
+            const j = await jetonFrais();
+            if (j) h.authorization = 'Bearer ' + j;
             return h;
         };
 
         async function quiSuisJe() {
             try {
                 const r = await fetch('/me', {
-                    headers: entetes()
+                    headers: await entetes()
                 });
                 moi = r.ok ? await r.json() : null;
             } catch {
@@ -1475,7 +1533,7 @@
                 const b = bulle('said', `<p class="timing" style="margin:0">` +
                     esc(t('thinking')) + `</p>`);
                 try {
-                    const r = await fetch('/admin/status', { headers: entetes() });
+                    const r = await fetch('/admin/status', { headers: await entetes() });
                     const d = await r.json();
                     if (!r.ok) throw new Error(d.detail || r.status);
                     const g = d.gate || {};
@@ -1498,9 +1556,8 @@
                 $('#signin').showModal();
             };
             if (o) o.onclick = () => {
-                jeton = null;
+                oublieJeton();
                 moi = null;
-                sessionStorage.removeItem('idToken');
                 fermePops();
                 quiSuisJe();
             };
@@ -1531,38 +1588,12 @@
                     });
                 const d = await r.json();
                 if (!r.ok) return echec((d.error && d.error.message) || t('errSignIn'));
-                jeton = d.idToken;
-                sessionStorage.setItem('idToken', jeton);
+                poseJeton(d.idToken, d.refreshToken, d.expiresIn);
                 $('#pw').value = '';
                 $('#signin').close();
                 quiSuisJe();
             } catch {
                 echec(t('errSignIn'));
-            }
-        };
-
-        $('#google').onclick = async () => {
-            $('#err').style.display = 'none';
-            try {
-                const V = 'https://www.gstatic.com/firebasejs/13.1.0/';
-                const [{
-                    initializeApp
-                }, A] = await Promise.all([
-                    import (V + 'firebase-app.js'), import (V + 'firebase-auth.js')
-                ]);
-                const app = initializeApp({
-                    apiKey: window.FIREBASE.apiKey,
-                    authDomain: window.FIREBASE.projectId + '.firebaseapp.com'
-                });
-                const res = await A.signInWithPopup(A.getAuth(app), new A.GoogleAuthProvider());
-                jeton = await res.user.getIdToken();
-                sessionStorage.setItem('idToken', jeton);
-                $('#signin').close();
-                quiSuisJe();
-            } catch (e) {
-                // Hors ligne, le SDK ne se charge pas : le dire, et laisser le mot de passe.
-                echec(navigator.onLine ? ((e && e.code) || 'Google sign-in failed') :
-                    t('errGoogleOffline'));
             }
         };
 
@@ -1604,7 +1635,7 @@
             try {
                 const res = await fetch('/ask', {
                     method: 'POST',
-                    headers: entetes({
+                    headers: await entetes({
                         'content-type': 'application/json'
                     }),
                     body: JSON.stringify({

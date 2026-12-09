@@ -21,7 +21,7 @@
 // C'est la position du memo : le hors ligne livre du contenu, pas de la
 // generation. Voir docs/08_recommendation_memo.md.
 
-const CACHE = 'tutor-shell-v2';
+const CACHE = 'tutor-shell-v3';
 const DELAI_RESEAU = 2500;
 
 // Reseau d'abord : doit etre a jour des qu'il y a du reseau.
