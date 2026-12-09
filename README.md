@@ -1,5 +1,5 @@
-# Rwanda AI Tutor - Grounded Physics Tutor for Rwandan Secondary Learners
-
+# Rwanda AI Tutor — Grounded Physics Tutor for Rwandan Secondary Learners
+ 
 A curriculum-grounded AI tutor for **Senior 3 Physics** in the Rwandan education
 system, answering in **English, Kinyarwanda and French**, citing the page it
 answers from, and refusing to answer when the content is not in the curriculum.
@@ -312,9 +312,7 @@ Curriculum content is the property of the Government of Rwanda, published by the
 **Rwanda Basic Education Board (REB)**. REB must be credited wherever the content
 is quoted. This repository contains **no REB content** — only the scripts that
 fetch it and the metadata describing it.
-
-The evaluation set and the extraction pipeline produced by this project are
-original work and are released openly. There is no Kinyarwanda physics
-glossary here: closing that gap would start from the open English-Kinyarwanda
-education datasets published by Digital Umuganda and CLEAR Global, and is
-listed as an extension in `docs/08_recommendation_memo.md`.
+ 
+The evaluation set, the extraction pipeline and the terminology glossary
+produced by this project are original work and are released openly.
+ 
