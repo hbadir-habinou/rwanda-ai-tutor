@@ -79,6 +79,21 @@ cloud total and under 0.03% of the local one. **Nothing in this system is slow
 because of the index**, and work on responsiveness belongs entirely on the model
 side.
  
+### A question not written in English pays one extra round trip
+ 
+Measured on the deployed Space on 9 December. Same question, same answer, the
+only difference being the language it was typed in:
+ 
+| | Retrieval |
+|---|---|
+| Question already in English | 0.022 s |
+| Question in French, translated after the first search fails | 0.356 s |
+ 
+The detour is itself a model call, so it also costs tokens: roughly thirty in,
+ten out. It runs **only** after a retrieval failure (R-29), so an English
+question never pays it and a question in another language pays it once. At a
+third of a second it stays invisible next to the two seconds the answer takes.
+ 
 ### What the local figure means for a learner
  
 Annual machine-days are a misleading way to present local inference. One machine
