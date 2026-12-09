@@ -240,7 +240,7 @@ Les éléments marqués partiels ou absents le sont volontairement.
 | Exigence du challenge | Emplacement | État |
 |---|---|---|
 | Plan de travail 10 jours + plan de réduction | `docs/01_workplan.md` | fait |
-| Registre des risques | `docs/02_risk_register.md` | fait — 31 entrées |
+| Registre des risques | `docs/02_risk_register.md` | fait — 32 entrées |
 | Schéma d'architecture | `docs/03_architecture.md` | fait |
 | Grille d'évaluation, 30 questions, 20 items bilingues | `docs/04_evaluation_protocol.md`, `eval/` | fait |
 | Comparaison de 3 modèles | `docs/05_evaluation_results.md` | **deux modèles** — Claude exige une clé payante que ce projet n'a pas |

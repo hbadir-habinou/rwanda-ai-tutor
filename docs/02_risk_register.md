@@ -2,7 +2,7 @@
  
 Scored before mitigation. Likelihood and impact: low / medium / high.
  
-Risks R-13 to R-31 were not anticipated: each was found by running the system and is stated with the measurement that revealed it. An entry marked **Open** is open.
+Risks R-13 to R-32 were not anticipated: each was found by running the system and is stated with the measurement that revealed it. An entry marked **Open** is open.
  
 | ID | Risk | L | I | Mitigation | Status |
 |---|---|---|---|---|---|
@@ -43,4 +43,6 @@ Risks R-13 to R-31 were not anticipated: each was found by running the system an
 - Storing learner performance data for grading purposes.
 - Any claim of examination outcome improvement; no controlled study was run.
 - Deployment to real classrooms; this is a prototype for evaluation.
+ 
+| R-32 | **The session dies after one hour and the learner is told nothing useful.** The web app fetched a Firebase ID token at sign-in, stored it in `sessionStorage` and sent it unchanged on every later request. Firebase expires those tokens after one hour, so from the second hour of a lesson every question returned 401 and the interface showed only *The server refused the request*. Found by using the application three hours after signing in; a five-minute demonstration never reaches it, and the jury's own session would have. | M | M | The refresh token is kept beside the ID token and the token is renewed two minutes before expiry. A failed renewal drops the session to anonymous rather than send a dead token: the learner keeps getting answers and loses only what the role added. | **Implemented 9 December.** |
  
