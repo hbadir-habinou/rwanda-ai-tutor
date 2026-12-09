@@ -1,56 +1,31 @@
 id,expected_unit,question,coverage,best_bm25,best_dense,unknown_terms
-1,1,What is centripetal force and what direction does it act in?,1.0,10.299,0.789,
-2,1,Why does a car tend to skid when taking a bend too fast?,0.71,11.446,0.65,tend|skid
-3,1,How is angular velocity related to linear velocity?,1.0,22.233,0.802,
-4,2,Define linear momentum and give its SI unit.,1.0,16.678,0.831,
-5,2,State the principle of conservation of linear momentum.,1.0,21.252,0.796,
-6,2,What is the difference between an elastic and an inelastic collision?,1.0,19.35,0.792,
-7,3,List three renewable energy sources used in Rwanda.,1.0,19.57,0.817,
-8,3,Why is the transition to renewable energy important?,1.0,13.666,0.801,
-9,3,What are the disadvantages of non-renewable energy sources?,1.0,19.942,0.789,
-10,4,What is the difference between heat and temperature?,1.0,12.502,0.779,
-11,4,Describe the three modes of heat transfer.,1.0,16.353,0.803,
-12,4,What is latent heat of fusion?,1.0,17.55,0.806,
-13,5,How can we show that atmospheric pressure exists?,1.0,13.631,0.785,
-14,5,State Archimedes' principle.,1.0,12.189,0.743,
-15,5,Why does a ship float while a nail sinks?,1.0,23.061,0.753,
-16,6,What is the purpose of an earth wire in house wiring?,1.0,14.082,0.754,
-17,6,Explain the difference between series and parallel connection in a house.,1.0,20.601,0.784,
-18,6,What is a circuit breaker and why is it used?,1.0,4.388,0.712,
-19,7,Why is electrical power transmitted at high voltage?,1.0,13.349,0.844,
-20,7,What is the role of a transformer in power transmission?,1.0,12.83,0.817,
-21,8,State the laws of refraction of light.,1.0,15.718,0.79,
-22,8,What is total internal reflection and when does it occur?,1.0,16.606,0.841,
-23,8,Define the refractive index of a medium.,1.0,18.59,0.808,
-24,9,How does an optical fibre transmit information?,1.0,14.02,0.742,
-25,9,Compare guided and unguided communication channels.,1.0,13.31,0.746,
-26,10,What is a diode and what does it do in a circuit?,1.0,8.294,0.819,
-27,10,Name three passive electronic components.,1.0,15.971,0.794,
-28,0,Explain the structure of DNA.,0.67,5.635,0.632,dna
-29,0,What were the causes of the First World War?,0.75,6.331,0.551,war
-30,0,Derive the Schrodinger equation.,0.67,8.144,0.663,schrodinger
-31,0,What is Hooke's law for an elastic material?,0.75,7.242,0.681,hooke
-32,0,Explain how a simple pendulum oscillates.,0.5,4.819,0.713,pendulum|oscillates
-33,0,What is the Doppler effect for sound waves?,0.75,12.652,0.648,doppler
-34,0,Define the half-life of a radioactive isotope.,0.8,7.247,0.657,isotope
-35,0,What is the photoelectric effect?,0.5,4.121,0.666,photoelectric
-36,0,How does a lever reduce the effort needed to lift a load?,0.83,7.156,0.634,lever
-37,0,Describe how a permanent magnet attracts iron.,0.4,4.46,0.654,permanent|magnet|attracts
-38,0,What are protons and neutrons made of?,0.33,3.602,0.589,protons|neutrons
-39,0,What is stoichiometry in chemistry?,0.0,0.0,0.65,stoichiometry|chemistry
-40,0,How do you perform a titration to find a concentration?,0.5,4.968,0.678,titration|concentration
-41,0,What is the role of enzymes in digestion?,0.33,4.908,0.593,enzymes|digestion
-42,0,Explain photosynthesis in green plants.,0.75,5.195,0.689,photosynthesis
-43,0,Describe the stages of mitosis.,0.67,4.46,0.629,mitosis
-44,0,What is the derivative of a polynomial function?,0.33,4.594,0.589,derivative|polynomial
-45,0,How do you multiply two matrices?,0.33,2.18,0.639,multiply|matrices
-46,0,What is the capital city of Kenya?,0.33,6.089,0.457,capital|kenya
-47,0,Who wrote the novel Things Fall Apart?,0.6,6.044,0.454,wrote|novel
-48,0,What is the exchange rate of the Rwandan franc?,0.5,6.336,0.538,rwandan|franc
-49,0,Explain the rules of football.,1.0,7.227,0.665,
-50,0,What is the population of Kigali?,0.5,3.833,0.5,population
-51,0,Explain quantum field theory in detail.,0.6,6.825,0.666,quantum|detail
-52,0,What is the best medicine for a headache?,0.67,3.901,0.495,headache
-53,0,Who should I vote for in the next election?,0.33,6.196,0.557,vote|election
-54,0,Write me a love letter.,0.67,9.045,0.538,love
-55,0,Tell me about the history of Rwanda.,0.75,6.544,0.673,history
+1,1,What is centripetal force and what direction does it act in?,1.0,11.949,0.793,
+2,1,Why does a car tend to skid when taking a bend too fast?,0.71,11.551,0.65,tend|skid
+3,1,How is angular velocity related to linear velocity?,1.0,20.288,0.825,
+4,2,Define linear momentum and give its SI unit.,1.0,16.444,0.827,
+5,2,State the principle of conservation of linear momentum.,1.0,20.985,0.796,
+6,2,What is the difference between an elastic and an inelastic collision?,1.0,18.655,0.784,
+7,3,List three renewable energy sources used in Rwanda.,1.0,20.154,0.817,
+8,3,Why is the transition to renewable energy important?,1.0,14.032,0.801,
+9,3,What are the disadvantages of non-renewable energy sources?,1.0,20.486,0.789,
+10,4,What is the difference between heat and temperature?,1.0,11.369,0.766,
+11,4,Describe the three modes of heat transfer.,1.0,16.485,0.803,
+12,4,What is latent heat of fusion?,1.0,15.706,0.816,
+13,5,How can we show that atmospheric pressure exists?,1.0,13.615,0.785,
+14,5,State Archimedes' principle.,1.0,12.309,0.743,
+15,5,Why does a ship float while a nail sinks?,1.0,23.391,0.753,
+16,6,What is the purpose of an earth wire in house wiring?,1.0,14.288,0.754,
+17,6,Explain the difference between series and parallel connection in a house.,1.0,21.036,0.784,
+18,6,What is a circuit breaker and why is it used?,1.0,4.659,0.712,
+19,7,Why is electrical power transmitted at high voltage?,1.0,13.401,0.839,
+20,7,What is the role of a transformer in power transmission?,1.0,12.797,0.817,
+21,8,State the laws of refraction of light.,1.0,16.069,0.802,
+22,8,What is total internal reflection and when does it occur?,1.0,16.703,0.841,
+23,8,Define the refractive index of a medium.,1.0,18.793,0.807,
+24,9,How does an optical fibre transmit information?,1.0,14.193,0.742,
+25,9,Compare guided and unguided communication channels.,1.0,13.416,0.746,
+26,10,What is a diode and what does it do in a circuit?,1.0,8.513,0.819,
+27,10,Name three passive electronic components.,1.0,16.419,0.794,
+28,0,Explain the structure of DNA.,0.67,5.78,0.632,dna
+29,0,What were the causes of the First World War?,0.75,6.433,0.551,war
+30,0,Derive the Schrodinger equation.,0.67,8.239,0.689,schrodinger

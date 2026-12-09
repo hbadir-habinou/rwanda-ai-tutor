@@ -46,17 +46,17 @@ CUDA build no longer runs current models.
  
 | Component | State |
 |---|---|
-| Corpus, extraction, equation damage measured | done — 223 pages, 47 repaired by vision transcription |
+| Corpus, extraction, equation damage measured | done — 223 pages; 60 repaired by vision transcription on 8 December, after the discovery that the pass had never run (R-02) |
 | Unit-map derivation | done — generic, validated on four REB subjects (physics 10/10, chemistry 10/10, maths 14/14, biology 12/12) |
 | Printed-page citation offset | done — measured per document, verified by hand against the printed book |
-| Full index, 10 units | done — 395 chunks, dense embeddings built in 45 s |
+| Full index, 10 units | done — 439 chunks after the vision pass, 395 before, dense embeddings built in 83 s |
 | Hybrid retrieval, refusal gate | done — thresholds calibrated on measurement, with the limits stated in R-19 to R-22 |
 | Pedagogical prompt, three languages, citation format | done |
 | Web application, language and provider selector | done |
 | Provider abstraction | Gemini measured; Ollama measured on CPU; Claude not yet tested |
 | Evaluation harness | done — resumable, metrics corrected after two defects found (R-23) |
 | Evaluation sets | 30 curriculum, 20 bilingual, 25 adversarial, 55 gate-calibration |
-| Firebase authentication, three roles | code present, not yet exercised end to end |
+| Firebase authentication, three roles | done — exercised end to end on 8 December with three accounts: learner without an account, teacher seeing the source passages, admin seeing index state; `/admin/status` refuses the other two |
 | Kinyarwanda validation | **open** — reviewer being recruited (R-04) |
 | Teacher rating, usability sessions | **open** — raters being recruited |
 | Red-team run, cost model, memo, demo video | **open** |
@@ -75,6 +75,15 @@ three evenings of three hours, and a deadline on the Thursday.
 | Tue 8 | 3 | `08_recommendation_memo.md` |
 | Wed 9 | 3 | Demo video; bilingual READMEs; Hugging Face Space; repository pushed public |
 | Thu 10 | — | Final check against the brief, application submitted |
+ 
+**What Tuesday 8 actually held.** The memo was already written, so the day went
+to defects found by testing rather than to the plan: the vision pass had never
+run (R-02), questions written in Kinyarwanda or French were all refused (R-29),
+the history crossed a sign-in on a shared device (R-03), and the interface
+would have destroyed the repaired formulas on display. Each is recorded with
+the measurement that exposed it. The pattern of the whole project held to the
+end: more time went to what measurement revealed than to what the plan
+foresaw.
  
 ## De-scoping plan
  

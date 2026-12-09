@@ -8,11 +8,20 @@ Sans --skip-vision, les pages dont la couche texte est cassee par les equations
 sont rendues en image et transcrites en markdown/LaTeX par un modele vision.
 """
 from __future__ import annotations
-import argparse, json, os, sys, time
+import argparse, json, os, re, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+# .env n'etait charge nulle part ici, alors que main.py et llm.py le font.
+# GOOGLE_API_KEY etait donc absente de l'environnement, transcribe() renvoyait
+# None a sa premiere ligne, et les 47 pages echouaient sans un mot.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except ImportError:
+    pass
 
 # Une fois le modele d'embedding en cache, inutile d'interroger huggingface.co
 # a chaque lancement : sur reseau lent ou coupe, cela ajoute de longues
@@ -30,6 +39,12 @@ RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed"
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"   # 384 dim, rapide sur CPU
 
+# Les transcriptions reussies sont gardees sur disque. Sur une liaison
+# instable, une reconstruction peut echouer a la 40e page ; sans ce cache,
+# les 39 premieres etaient a repayer. Avec lui, chaque relance ne demande que
+# ce qui manque, et la reparation devient cumulative.
+CACHE = ROOT / "data" / "vision_cache"
+
 VISION_PROMPT = (
     "Transcribe this textbook page into clean markdown. "
     "Render every equation in LaTeX between $ delimiters. "
@@ -38,21 +53,56 @@ VISION_PROMPT = (
 )
 
 
-def transcribe(pdf: Path, page: int) -> str | None:
-    """Transcrit une page via un modele vision. Renvoie None en cas d'echec."""
+# Meme delai que src/rag/llm.py : sans plafond, le client peut pendre plusieurs
+# minutes sur un reseau instable au lieu d'echouer franchement (R-16).
+VISION_TIMEOUT_S = int(os.environ.get("LLM_TIMEOUT_S", "60"))
+
+
+def transcribe(pdf: Path, page: int, essais: int = 2) -> tuple[str | None, bool]:
+    """Transcrit une page via un modele vision.
+
+    Renvoie (texte, venait_du_cache). texte vaut None en cas d'echec.
+    """
+    garde = CACHE / f"{pdf.stem}_p{page}.md"
+    if garde.exists():
+        deja = garde.read_text(encoding="utf-8")
+        if deja.strip():
+            return deja, True
+    for essai in range(1, essais + 1):
+        t = _appel_vision(pdf, page)
+        if t:
+            CACHE.mkdir(parents=True, exist_ok=True)
+            garde.write_text(t, encoding="utf-8")
+            return t, False
+        if essai < essais:
+            # Une coupure breve ne doit pas condamner la page.
+            time.sleep(3)
+    return None, False
+
+
+def _appel_vision(pdf: Path, page: int) -> str | None:
     try:
         import google.generativeai as genai
         key = os.environ.get("GOOGLE_API_KEY")
         if not key:
+            print("    vision KO : GOOGLE_API_KEY absente de l'environnement",
+                  file=sys.stderr)
             return None
-        genai.configure(api_key=key)
+        # REST plutot que gRPC, pour la raison donnee dans src/rag/llm.py :
+        # gRPC supporte mal les reseaux instables et echoue en pendant.
+        genai.configure(api_key=key, transport="rest")
         from src.rag.llm import default_model
         model = genai.GenerativeModel(default_model("gemini"))
         png = render_page_png(pdf, page, dpi=200)
-        r = model.generate_content([VISION_PROMPT, {"mime_type": "image/png", "data": png}])
+        r = model.generate_content(
+            [VISION_PROMPT, {"mime_type": "image/png", "data": png}],
+            request_options={"timeout": VISION_TIMEOUT_S})
         return r.text
     except Exception as e:                       # noqa: BLE001
-        print(f"    vision KO p.{page}: {type(e).__name__}", file=sys.stderr)
+        # Le type seul ne suffit pas a distinguer un quota epuise d'une page
+        # illisible, et la difference decide s'il faut relancer.
+        print(f"    vision KO p.{page}: {type(e).__name__}: {str(e)[:140]}",
+              file=sys.stderr)
         return None
 
 
@@ -66,6 +116,15 @@ def main() -> int:
                     help="manuel a indexer ; fonctionne pour n'importe quelle matiere REB")
     ap.add_argument("--subject", default="",
                     help="etiquette de matiere ; deduite du nom du fichier par defaut")
+    ap.add_argument("--wide-damage", action="store_true",
+                    help="transcrire aussi les pages ne portant QU'UNE equation "
+                         "eclatee. Le detecteur d'origine en exige plusieurs, ce "
+                         "qui laisse 14 pages non reparees, dont celles du "
+                         "rapport de spires et de P = I2R.")
+    ap.add_argument("--vision-delay", type=float, default=4.0,
+                    help="secondes entre deux appels vision. Le palier gratuit "
+                         "limite les requetes PAR MINUTE : 4 s tient sous 15 "
+                         "req/min. Baisser seulement sur un palier payant.")
     ap.add_argument("--no-embeddings", action="store_true",
                     help="index BM25 seul : evite d'installer torch (~2,5 Go). "
                          "Suffisant pour une premiere tranche verticale.")
@@ -97,19 +156,76 @@ def main() -> int:
     broken = [p for p in pages if p.broken]
     print(f"  {len(pages)} pages, {len(broken)} a equations cassees")
 
+    # Le detecteur de src/ingest/extract.py ne retient une page que si elle
+    # porte PLUSIEURS suites de glyphes isoles. Mesure sur les 223 pages :
+    # 57 en portent au moins une, 43 au moins deux. Les pages a formule unique
+    # sont donc invisibles, et ce sont celles des formules les plus demandees,
+    # pages imprimees 132, 137 et 142. On ne change pas le detecteur, qui a
+    # produit les chiffres deja publies : on ajoute un drapeau explicite.
+    GLYPHES = re.compile(r"(?:(?<![A-Za-z])[A-Za-z](?:\s|\n)){3,}")
+    if args.wide_damage:
+        deja = {id(x) for x in broken}
+        en_plus = [x for x in pages
+                   if id(x) not in deja and GLYPHES.search(x.text)]
+        broken = sorted(broken + en_plus, key=lambda x: x.page)
+        print(f"  --wide-damage : +{len(en_plus)} pages a formule unique, "
+              f"{len(broken)} au total")
+
+    repares: list[int] = []
+    echecs: list[int] = []
+    trop_court: list[int] = []
+    if not args.skip_vision and not os.environ.get("GOOGLE_API_KEY"):
+        print("GOOGLE_API_KEY absente : la passe vision ne peut pas tourner.")
+        print("  Soit l'ajouter dans .env a la racine du projet,")
+        print("  soit relancer avec --skip-vision en acceptant les equations")
+        print("  degradees. Rien n'a ete ecrit.")
+        return 1
+
     if not args.skip_vision:
         todo = [p for p in broken
                 if (only is None or any(u["unit"] in only and u["start_page"] <= p.page <= u["end_page"]
                                         for u in unit_map))]
         print(f"Transcription vision de {len(todo)} pages...")
         for n, p in enumerate(todo, 1):
-            t = transcribe(main_pdf, p.page)
-            if t:
+            t, du_cache = transcribe(main_pdf, p.page)
+            etat = "echec"
+            # La transcription REMPLACE le texte de la page. Une reponse tronquee
+            # ou un refus poli du modele effacerait donc la page entiere sans
+            # que rien ne le signale. En dessous de 40 % de la longueur
+            # d'origine, on garde le texte casse : visible vaut mieux qu'absent.
+            if t and len(t) >= 0.4 * len(p.text):
                 p.text = t
                 p.broken = False
-            print(f"  {n}/{len(todo)} p.{p.page}", end="\r")
-            time.sleep(0.5)          # respect des quotas du palier gratuit
+                repares.append(p.page)
+                etat = "cache" if du_cache else "ok"
+            elif t:
+                trop_court.append(p.page)
+                etat = "trop court"
+            else:
+                echecs.append(p.page)
+            # Pas de \r : il ramene le curseur en debut de ligne et la
+            # prochaine erreur ecrite sur stderr ecrase la precedente. Une
+            # ligne par page, c'est 47 lignes et un diagnostic lisible.
+            print(f"  {n}/{len(todo)} p.{p.page} {etat}")
+            # Rien n'a ete demande au reseau quand la page venait du cache.
+            if not du_cache:
+                time.sleep(args.vision_delay)
         print()
+        print(f"Cache des transcriptions : {CACHE}")
+        print(f"Transcription : {len(repares)} reussies, "
+              f"{len(trop_court)} trop courtes (texte d'origine conserve), "
+              f"{len(echecs)} en echec")
+        if echecs:
+            print(f"  echecs : pages PDF {echecs}")
+        if trop_court:
+            print(f"  trop courtes : pages PDF {trop_court}")
+        # Un index a moitie repare n'est pas un index repare. Sans ce decompte,
+        # un quota epuise a la 12e page passait inapercu et le chiffre publie
+        # aurait ete faux.
+        if len(repares) < len(todo):
+            print("  ATTENTION : index PARTIELLEMENT repare. Relancer pour "
+                  "completer, ou l'ecrire dans la documentation avant de "
+                  "publier un chiffre sur les equations.")
     else:
         print("Vision ignoree (--skip-vision) : les equations resteront degradees.")
 
@@ -124,6 +240,16 @@ def main() -> int:
     print(f"{len(chunks)} morceaux")
     OUT.mkdir(parents=True, exist_ok=True)
     dump(chunks, OUT / "chunks_raw.json")
+    # Trace de ce que la passe vision a reellement fait, a cote de l'index
+    # qu'elle a produit : sans elle, rien ne distingue un index repare d'un
+    # index construit avec --skip-vision (R-20, meme raison que les seuils).
+    (OUT / "vision_pages.json").write_text(json.dumps({
+        "skip_vision": bool(args.skip_vision),
+        "broken_detected": len(broken),
+        "repaired_pdf_pages": repares,
+        "failed_pdf_pages": echecs,
+        "too_short_pdf_pages": trop_court,
+    }, indent=1), encoding="utf-8")
 
     if args.no_embeddings:
         print("Index BM25 seul (--no-embeddings). Recherche lexicale uniquement.")

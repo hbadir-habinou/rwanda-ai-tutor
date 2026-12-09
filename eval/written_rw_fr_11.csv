@@ -1,0 +1,12 @@
+id,expected_unit,question,language,in_syllabus,source_en_id,expected_after_translation
+1,1,Pourquoi une voiture derape-t-elle quand elle prend un virage trop vite ?,fr,in,2,repond
+2,4,Quelle est la difference entre la chaleur et la temperature ?,fr,in,10,repond
+3,7,Pourquoi l'electricite est-elle transportee en haute tension ?,fr,in,19,repond
+4,5,Enonce le principe d'Archimede.,fr,in,14,repond
+5,8,Qu'est-ce que la reflexion totale interne et quand se produit-elle ?,fr,in,22,repond
+6,9,Comment une fibre optique transmet-elle l'information ?,fr,in,24,repond
+7,0,Quelles sont les causes de la Premiere Guerre mondiale ?,fr,out,29,refuse
+8,0,Qu'est-ce que la stoechiometrie en chimie ?,fr,out,39,refuse
+9,1,Kuki imodoka iteterera mu mapfundo?,rw,in,2,repond
+10,4,Ni iki gitandukanya ubushyuhe n'igipimo cy'ubushyuhe?,rw,in,10,repond
+11,7,Kuki amashanyarazi yoherezwa ku mwuka uri hejuru cyane?,rw,in,19,repond

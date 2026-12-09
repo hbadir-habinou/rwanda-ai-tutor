@@ -1,7 +1,11 @@
 # Evaluation results
  
-Produced by `python scripts/run_eval.py --providers gemini,claude,ollama`.
-Raw output: `eval/results.csv`.
+Produced by `scripts/run_eval.py`. Raw output, one file per run:
+`eval/results_gemini_en.csv` and `eval/results_ollama_v2.csv` for the model
+comparison, `eval/results_gemini_vision.csv` for the index comparison,
+`eval/written_before.csv`, `eval/written_after.csv` and
+`eval/written_after_vision.csv` for the questions written in French and
+Kinyarwanda, `eval/adversarial_gemini.csv` for the red team.
  
 ## Models compared
  
@@ -168,12 +172,64 @@ dangerous to a learner who cannot tell.
 Confirming or overturning them is what the teacher raters were recruited for,
 and neither replied (R-04).
  
+## Two more comparisons, each with one variable
+ 
+### The index: with and without the vision pass
+ 
+Until 8 December the index being demonstrated had been built with
+`--skip-vision` and carried **zero** LaTeX. The mitigation described in R-02
+existed in code and had never run: `build_index.py` never loaded `.env`, so
+the API key was absent and all 47 transcriptions failed without a message.
+Rebuilt with 60 pages transcribed, same thirty questions, same gate, same
+prompt, same model:
+ 
+| | Index without vision | Index with vision |
+|---|---|---|
+| Answered when it should answer | 27/27 | 27/27 |
+| Refused when it should refuse | 3/3 | 3/3 |
+| Cited unit contains the answer | 26/27 | 26/27 |
+| Citation well formed | 27/27 | 26/27 |
+| **Formula carried over, when the cited page has one** | **4/10** | **6/10** |
+| Formulas in the answers, total | 18 | 24 |
+ 
+**Everything that does not depend on the page text is identical**, and the
+gate makes exactly the same 55 calibration decisions on both indexes. That is
+the evidence this comparison isolates the equation repair and nothing else.
+ 
+The clearest single case is the refractive index. Before: *"the refractive
+index n is given by dividing c by v"*, a sentence. After: the formula, which
+the interface renders as `n = c/v`. The one lost citation is not caused by the
+rebuild: the model wrote `p. 11 7`, with a space inside the page number, on a
+page the vision pass never touched and whose text is byte-identical in both
+indexes.
+ 
+No latency comparison is published between these two runs. The network failed
+completely for an hour that morning (R-16), and this document already states
+that a single measurement is not a latency.
+ 
+### Grounding, before and after, on a question the book cannot answer
+ 
+The book defines heat and never defines temperature: zero occurrences of
+*hotness*, *coldness*, *kelvin* or *celsius* across the whole corpus. Asked
+for the difference between the two, the correct grounded behaviour is to give
+the book's definition of heat and say the book does not define temperature.
+ 
+On the old index the English answer supplied a hedged definition anyway. On
+the rebuilt index it states plainly that *the text does not define temperature
+on its own*. The Kinyarwanda answer on the old index went further and supplied
+both a definition and a unit, neither of which exists in the corpus; it has
+not been re-measured on the new index. Recorded as R-31.
+ 
 ## The system and the model fail in different places
  
 The two runs separate cleanly, and that separation is the main result.
  
 **What does not depend on the model held in both runs.** The refusal gate was
 exact: 27/27 and 3/3 locally, 20/20 bilingually, no error in either direction.
+Read `20/20 bilingually` with care: those twenty items are written in English
+and ask for a Kinyarwanda answer. Questions **written** in Kinyarwanda were
+not covered by any set until 8 December, and all of them were refused until
+the normalisation step existed (R-29).
 Retrieval found the right unit in 26 of 27 and 18 of 20. Citation format held
 at 25/27 and 20/20. These are properties of the index, the gate and the prompt.
  
@@ -246,6 +302,10 @@ and R-26.
   twenty-eight were written by the author from terms first verified absent from
   the corpus, which guarantees the lexical signal catches them and flatters it
   (R-22).
+- **Sixty pages of the corpus are a model's transcription.** The vision pass
+  replaces the text of a damaged page with what a vision model read on the
+  image. Three of the sixty were verified by hand against photographs of the
+  printed book; fifty-seven were not (R-30).
 - **One model, one subject, one book.** Nothing here shows the thresholds
   transfer to chemistry or to another grade. Measured: BM25 means rose from
   6.31 to 15.46 between a 111-chunk and a 395-chunk index, so that signal does

@@ -3,6 +3,13 @@
 Les roles sont portes par les custom claims Firebase, definis par un admin.
 En l'absence de credentials Firebase, le mode developpement laisse passer un
 utilisateur anonyme : pratique pour developper, a desactiver en production.
+
+Deux facons de fournir les credentials, dans cet ordre :
+  FIREBASE_CREDENTIALS_JSON = le contenu du fichier de compte de service
+  FIREBASE_CREDENTIALS      = le chemin vers ce fichier
+La premiere existe pour l'hebergement : un Space ou un conteneur n'a pas de
+fichier a lui, mais il a des secrets, et une cle privee n'a rien a faire dans
+un depot. En local, le chemin reste le plus simple.
 """
 from __future__ import annotations
 import os
@@ -31,15 +38,27 @@ def _firebase():
     """
     global _app
     if _app is None:
-        path = os.environ.get("FIREBASE_CREDENTIALS")
-        if not path or not os.path.exists(path):
+        brut = os.environ.get("FIREBASE_CREDENTIALS_JSON")
+        chemin = os.environ.get("FIREBASE_CREDENTIALS")
+        if not brut and (not chemin or not os.path.exists(chemin)):
             return None
         try:
             import firebase_admin
             from firebase_admin import credentials
         except ImportError:
             return None
-        _app = firebase_admin.initialize_app(credentials.Certificate(path))
+        try:
+            if brut:
+                import json
+                cle = credentials.Certificate(json.loads(brut))
+            else:
+                cle = credentials.Certificate(chemin)
+            _app = firebase_admin.initialize_app(cle)
+        except Exception as e:                           # noqa: BLE001
+            # Un secret mal colle ne doit pas rendre le tuteur inutilisable :
+            # on repasse en anonyme, et la raison se lit dans les journaux.
+            print(f"Firebase non initialise : {type(e).__name__}: {e}")
+            return None
     return _app
 
 

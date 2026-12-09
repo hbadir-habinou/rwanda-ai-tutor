@@ -18,8 +18,15 @@ processing at half price.
 | Questions refused before any model call | 3 of 30 → 10% |
  
 The refusal rate is not a detail. The out-of-syllabus gate decides before the
-model is called, so a refused question costs nothing at all. At the target
-scale that removes 20,000 of the 200,000 calls.
+model is called, so a refused question in English costs nothing at all. At the
+target scale that removes 20,000 of the 200,000 calls.
+ 
+**One exception, added 8 December.** A question written in Kinyarwanda or
+French whose first retrieval fails is translated and retried (R-29), which
+costs one short call of roughly 60 input and 20 output tokens before the
+refusal. A refusal in those languages therefore costs about a thirtieth of an
+answer rather than nothing. The measured median latency on such questions is
+6 s against 2 s in English, since two model calls replace one.
  
 ## Annual cost at 200,000 questions
  

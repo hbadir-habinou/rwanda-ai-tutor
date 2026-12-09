@@ -1,0 +1,19 @@
+# Jamais dans l'image : secrets, contenu REB, environnement local.
+.env
+.env.*
+!.env.example
+secrets/
+
+# Tout data/ est exclu. Le corpus extrait est du contenu REB (R-12) et
+# l'index est telecharge au demarrage depuis un depot prive, pas copie ici.
+data/
+
+.venv/
+.git/
+__pycache__/
+*.pyc
+eval/
+review/
+docs/
+*.md
+!README.md

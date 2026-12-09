@@ -1,23 +1,43 @@
-# Extraction PDF
-pymupdf==1.24.10
+# Installation complete : serveur, recherche hybride et ingestion. C'est ce
+# fichier que le Dockerfile du Space installe, et celui que le README indique
+# pour la qualite de recherche complete. requirements-min.txt reste le
+# demarrage rapide, sans modele dense ni ingestion.
+#
+# Les versions sont bornees plutot que figees : cette combinaison a ete
+# installee dans un conteneur vierge le 9 decembre 2026 et le Space a demarre
+# avec. Les versions exactes de la premiere mouture restent recuperables par
+# git show HEAD:requirements.txt pour qui veut un environnement identique au
+# notre plutot qu'un environnement qui s'installe encore dans six mois.
 
-# Recherche hybride (dense + lexicale)
-sentence-transformers==3.0.1
-rank-bm25==0.2.2
-numpy==1.26.4
+# Serveur
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-dotenv>=1.0
 
-# API
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-pydantic==2.9.2
-python-dotenv==1.0.1
-firebase-admin==6.5.0
+# Recherche hybride. Le Dockerfile installe torch depuis l'index CPU avant
+# de lire ce fichier ; en local la roue par defaut convient.
+numpy>=1.26,<3
+rank-bm25>=0.2.2
+sentence-transformers>=3.0
+torch>=2.2
 
-# Clients LLM
-google-generativeai==0.8.3
-# anthropic 0.39 passe "proxies" a httpx, supprime depuis httpx 0.28.
-anthropic>=2.17.0
-requests==2.32.3
+# Ingestion : lecture du PDF et rendu des pages en image pour la passe
+# vision, src/ingest/extract.py. Inutile au Space, qui sert un index deja
+# construit, mais indispensable a scripts/build_index.py.
+pymupdf>=1.24
 
-# Evaluation
-pandas==2.2.3
+# Verification des jetons Firebase cote serveur, src/api/auth.py
+firebase-admin>=6.5
+
+# Telechargement de l'index depuis le depot prive, src/api/corpus.py.
+# Borne haute obligatoire : transformers 4.57 exige huggingface-hub<1.0 et
+# tokenizers <2.0. La version 2.x casse le chargement du modele d'embedding.
+huggingface-hub>=0.34,<1.0
+
+# Fournisseurs de modeles. Seul google-generativeai sert sur le Space ; les
+# deux autres sont importes uniquement si le fournisseur est demande, donc
+# une installation sans eux fonctionne tant qu'on reste sur gemini.
+google-generativeai>=0.8
+anthropic>=0.40
+requests>=2.31

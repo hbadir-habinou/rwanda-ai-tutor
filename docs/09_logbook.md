@@ -1,5 +1,5 @@
 # Logbook
-
+ 
 | Date | Hours | Work | Decisions and findings |
 |---|---|---|---|
 | 2026-12-01 | | Corpus survey | S3 Physics chosen: exactly 10 units, tables and equations, terminal O-Level year. Maths S3 rejected: 14 units but far denser in equations. |
@@ -8,4 +8,13 @@
 | 2026-12-02 | | Repository | Skeleton, ingestion, hybrid index, refusal thresholds, evaluation harness. Retrieval verified on units 3/9/10. |
 | 2026-12-02 | | Genericite | Carte des unites derivee du PDF au lieu d'etre ecrite a la main. Validee sur 4 manuels S3 : physique 10/10, chimie 10/10, maths 14/14, biologie 12/12. Trois signaux necessaires, chacun pour un manuel different. |
 | 2026-12-02 | | Calibration du refus | Les seuils de score ne se transposent pas d'un corpus a l'autre (BM25 3,9 = faible en physique, correct en chimie). La couverture lexicale, relative au corpus, devient le signal principal. 12/12 sur deux matieres. |
-| | | | |
+| 2026-12-04 | | Local benchmark | `gemma3` on CPU over the 27 in-syllabus questions. Work plan and risk register written while it ran. Prompt found to leak its own step names to the learner; rewritten to describe the shape of a good answer rather than a numbered procedure. |
+| 2026-12-07 | | Cloud benchmark and red team | `gemini-3.5-flash-lite`, 30 questions, then the 25 adversarial prompts. 27/27 single citations against 5 repetitions on 4 December: **only the prompt had changed**. The harness confusion matrix is meaningless on a set without `expected_unit` and would have been published (R-23). |
+| 2026-12-07 | | R-04 fallback triggered | No Kinyarwanda reviewer replied. Every quality claim about Kinyarwanda withdrawn, unvalidated-draft banner shown in the application, 20 answers published raw. |
+| 2026-12-08 | | Trilingual input | **Questions written in Kinyarwanda or French were all refused**, 0 of 9, because nothing translated them before retrieval: the corpus and the encoder are English. The README diagram showed a *Normalise to EN* step that existed nowhere in the code, and `bilingual_20.csv` had hidden the gap by being written in English. Added, triggered only after a retrieval failure so the English path is untouched: 9 of 9. The step is not deterministic (R-29). |
+| 2026-12-08 | | Vision pass | **The shipped index carried zero LaTeX.** `build_index.py` never called `load_dotenv`, so `GOOGLE_API_KEY` was absent and all 47 transcriptions returned `None` on the first line of the function, silently. The damage detector also under-counts: 57 pages carry a broken formula against the 47 it flags, and the three it misses in Unit 7 are the two formulas most asked for. 60 pages transcribed, 395 chunks to 439, formula carried over 4/10 to 6/10 (R-02, R-30). |
+| 2026-12-08 | | Privacy of the history | `localStorage` survives the session, so on a shared classroom device the history crossed a sign-in and a teacher inherited a learner's questions. Bound to the account and wiped on any change of identity (R-03). Found in the same pass: the service worker cached `/me`, whose cache key is the URL alone, so a learner could have received the previous teacher's role and with it the source passages. |
+| 2026-12-08 | | Display of formulas | The interface would have destroyed what the vision pass had just gained: the renderer erased any unknown LaTeX macro, so 215 of the 705 formulas in the new index lost a symbol and `\Delta \theta` rendered as an empty string. Converted to Unicode instead, verified on all 705. |
+| 2026-12-08 | | Authentication | Three roles exercised end to end for the first time. `/admin/status` existed but was exposed nowhere, so teacher and admin were indistinguishable in the interface; surfaced for the admin only. |
+| 2026-12-08 | | Output check | `guardrails.check_output`, the mandatory-citation check announced in R-01, was never called by the API. Wired in as a logged signal rather than a rejection. |
+ 

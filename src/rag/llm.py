@@ -21,7 +21,7 @@ except ImportError:
 # casse l'application du jour au lendemain. Tout passe donc par .env, et
 # scripts/list_models.py dit lesquels la cle peut reellement utiliser.
 DEFAULTS = {
-    "gemini": "gemini-3.8-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "claude": "claude-sonnet-4-5",
     "ollama": "gemma2:2b",
 }

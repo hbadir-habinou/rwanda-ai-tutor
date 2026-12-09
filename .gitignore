@@ -28,3 +28,19 @@ venv/
 .DS_Store
 node_modules/
 .ipynb_checkpoints/
+
+# Transcriptions de pages du manuel REB : contenu sous droits, jamais publie.
+data/vision_cache/
+# Transcriptions de pages du manuel REB : contenu sous droits, jamais publie.
+data/vision_cache/
+
+data/processed_skipvision/*
+!data/processed_skipvision/.gitkeep
+
+# Garde-fou : un index construit est du contenu REB, quel que soit le dossier
+# qui le porte. Les regles nominatives ci-dessus ont deja laisse passer un
+# dossier ne apres elles ; celles-ci visent les fichiers.
+data/**/chunks.json
+data/**/chunks_raw.json
+data/**/embeddings.npy
+data/**/bm25.pkl

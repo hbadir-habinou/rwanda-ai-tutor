@@ -2,7 +2,21 @@
  
 **Subject:** whether to pilot a curriculum-grounded AI tutor for Senior 3
 Physics in Rwandan schools, and under what conditions.
-**Date:** 7 December 2026. **Evidence:** `docs/05` to `docs/07`, raw data in `eval/`.
+**Date:** 7 December 2026, with an addendum of 8 December.
+**Evidence:** `docs/05` to `docs/07`, raw data in `eval/`.
+ 
+> **Addendum, 8 December.** Four findings arrived after this memo was written
+> and none changes its recommendation. Three strengthen it: questions written
+> in Kinyarwanda were refused by the system until that day and now work
+> (R-29); the equation repair this memo assumed had been applied had in fact
+> never run, and now has (R-02); the history of a learner's questions crossed
+> a sign-in on a shared device, and no longer does (R-03). The fourth
+> sharpens gap 1 below: on the old index the Kinyarwanda answer to one
+> question supplied a definition and a unit that appear nowhere in the
+> textbook, while the English answer did not (R-31). The grounding guarantee
+> may be weaker in the learner's language than in English, and no one can see
+> it without a Kinyarwanda speaker. That is now an observation, not only a
+> principle.
  
 ---
  
@@ -115,13 +129,20 @@ invites the reliance it cannot support.
  
 ## What to fix first, in order
  
-1. **Native-speaker review of Kinyarwanda.** A review workbook covering nine
-   interface strings and a six-answer sample is ready in `review/`; the work is
-   under an hour.
+1. **Native-speaker review of Kinyarwanda.** A review workbook is ready in
+   `review/`; the work is a little over an hour. It should now also carry the
+   strings added on 8 December and two specific cases found by reading the
+   output: a corrupted token, `ubushyuputchar`, produced by the **cloud**
+   model in Kinyarwanda, and the word used for *voltage* in the interface's
+   own example question.
 2. **A safeguarding path**, designed with someone qualified, not improvised.
 3. **The learner–textbook vocabulary gap.** A learner asks about *the moon*; the
    book covers it under *artificial satellite*. Lexical retrieval cannot bridge
-   that, and it is the most realistic failure this system has (R-26).
+   that, and it is the most realistic failure this system has (R-26). A
+   Kinyarwanda physics glossary would close part of it, and it does not have to
+   start from nothing: Digital Umuganda and CLEAR Global publish open
+   English-Kinyarwanda education datasets, and Kinyarwanda is covered by Meta's
+   NLLB translation model.
 4. **Refusal thresholds that generalise.** They are currently fitted to the
    calibration set, and on a held-out split the gate makes three errors it does
    not make on the half it was tuned on (R-21).

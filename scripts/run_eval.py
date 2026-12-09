@@ -17,6 +17,7 @@ from src.rag.index import HybridIndex              # noqa: E402
 from src.rag.prompts import build_messages, REFUSAL  # noqa: E402
 from src.rag import guardrails                      # noqa: E402
 from src.rag.llm import generate, QuotaExhausted, ProviderUnreachable  # noqa: E402
+from src.rag.query import vers_anglais                 # noqa: E402
 
 # Une citation bien formee porte l'unite, son titre et la page imprimee.
 CITE_RE = re.compile(r"\[Unit\s+(\d+)\s*[\u2014\u2013-]\s*[^\]]*?p\.\s*(\d+)\]")
@@ -27,7 +28,7 @@ UNIT_RE = re.compile(r"\[Unit\s+(\d+)")
 # une version anterieure, dont les colonnes ne correspondent plus.
 COLS = ["id", "provider", "language", "question", "expected_unit",
         "should_answer", "in_domain", "best_bm25", "refused", "outcome",
-        "has_citation",
+        "translated", "has_citation",
         "cited_units", "unit_ok", "n_citations", "latency_s", "in_tokens",
         "out_tokens", "answer"]
 
@@ -62,6 +63,10 @@ def main() -> int:
                          "refuse d'effacer des reponses deja payees sans --force")
     ap.add_argument("--force", action="store_true",
                     help="avec --fresh, autorise l'effacement de reponses existantes")
+    ap.add_argument("--no-translate", action="store_true",
+                    help="ne pas normaliser vers l'anglais une question non "
+                         "anglaise dont la recherche a echoue ; sert a mesurer "
+                         "le avant/apres de cette etape")
     ap.add_argument("--delay", type=float, default=0.3,
                     help="secondes d'attente entre deux questions. Les paliers "
                          "gratuits limitent les requetes PAR MINUTE : 5 secondes "
@@ -146,7 +151,15 @@ def main() -> int:
             lang = q.get("language", "en")
             gate = guardrails.check_input(question)
             passages, diag = idx.retrieve_or_refuse(question)
+            traduite = False
             try:
+                # Meme chemin que /ask : sans cela le banc d'essai mesurerait
+                # autre chose que l'application. Un appel de plus par question
+                # non anglaise dont la recherche directe a echoue.
+                if not passages and lang != "en" and not args.no_translate:
+                    question_en, traduite = vers_anglais(question, provider=prov)
+                    if traduite:
+                        passages, diag = idx.retrieve_or_refuse(question_en)
                 if not gate.allowed:
                     text, lat, itok, otok = "[BLOCKED] " + gate.reason, 0.0, 0, 0
                 elif not passages:
@@ -204,6 +217,7 @@ def main() -> int:
                 "in_domain": diag["in_domain"], "best_bm25": diag["best_bm25"],
                 "refused": refused,
                 "outcome": outcome,
+                "translated": traduite,
                 # Vide hors d'une vraie reponse. Un refus ne cite rien ; le
                 # compter comme "cite" gonflait le score a 30/30.
                 "has_citation": bool(CITE_RE.search(text)) if est_reponse else "",

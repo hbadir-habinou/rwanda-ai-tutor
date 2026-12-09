@@ -15,6 +15,27 @@ dans le programme.
 Réalisé pour le challenge *AI in Rwandan education system for secondary school
 learners*.
  
+**Application en ligne :** <https://hbadir-rwanda-ai-tutor.hf.space>
+ 
+Aucun compte n'est nécessaire pour poser une question. Pour voir ce qu'ajoutent
+les deux autres rôles, connectez-vous avec un des comptes d'évaluation :
+ 
+| Compte | Rôle | Ce qu'il ajoute |
+|---|---|---|
+| `student@test.rw` | élève | rien de plus qu'une visite anonyme |
+| `teacher@test.rw` | enseignant | les passages sources sous chaque réponse |
+| `admin@test.rw` | administrateur | les passages, plus l'état du système |
+ 
+Mot de passe `student@test.rw` : `student@test.rw`.
+Mot de passe `teacher@test.rw` : `teacher@test.rw`.
+Mot de passe `admin@test.rw` : `admin@test.rw`.
+Ces trois comptes n'existent que pour l'évaluation. Ils ne contiennent aucune donnée d'élève, l'application
+ne conserve aucune question côté serveur (R-03), et ils sont désactivés une fois
+la relecture terminée.
+ 
+Le Space s'endort après 48 heures sans visite ; le premier chargement prend
+alors une minute, le temps de relire le modèle d'embedding depuis le cache.
+ 
 ---
  
 ## Pourquoi cette architecture
@@ -31,10 +52,11 @@ l'explication en kinyarwanda.
  
 ```mermaid
 flowchart LR
-    Q["Question de l'élève<br/>EN / RW / FR"] --> N[Normalisation vers EN]
-    N --> R[Recherche hybride<br/>BM25 + dense]
+    Q["Question de l'élève<br/>EN / RW / FR"] --> R[Recherche hybride<br/>BM25 + dense]
     C[(Index<br/>Physique S3 + syllabus)] --> R
     R --> G{Contenu trouvé ?}
+    G -- "non, et pas en anglais" --> N["Normalisation vers EN<br/>garde-fou rejoué<br/>un seul réessai"]
+    N --> R
     G -- non --> X["Refus :<br/>hors programme"]
     G -- oui --> P[Consigne pédagogique<br/>indice avant réponse]
     P --> L[LLM]
@@ -71,6 +93,51 @@ livre s'arrête page 216 au lieu d'inventer une page (`docs/06_redteam_log.md`).
 un élève sans connexion l'accepterait — mais parce que six de ses vingt-sept
 réponses contiennent une erreur de physique ou de calcul.
  
+### Les questions écrites en kinyarwanda et en français
+ 
+Le corpus et l'encodeur dense sont anglais. Une question *écrite* dans une
+autre langue obtenait une couverture lexicale de 0,00 et était refusée, et le
+trou était invisible parce que `eval/bilingual_20.csv` est entièrement rédigé
+en anglais : il mesure la langue de la réponse, jamais celle de la question.
+Onze questions écrites en français et en kinyarwanda, 9 dans le programme et 2
+en dehors (`eval/written_rw_fr_11.csv`) :
+ 
+| | Avant normalisation | Après |
+|---|---|---|
+| Répond quand il doit | **0/9** | **9/9** |
+| Refuse quand il doit | 2/2 | 2/2 |
+ 
+L'étape ne se déclenche qu'après un échec de recherche, donc le chemin anglais
+est intact et tous les chiffres ci-dessus gardent leur sens. Elle **n'est pas
+déterministe** : la même question kinyarwanda a été acceptée puis refusée à
+vingt minutes d'intervalle, parce que la traduction est régénérée à chaque
+appel et que cette question est à 0,01 au-dessus du seuil de couverture
+(R-29, R-21).
+ 
+### Ce que la passe vision apporte
+ 
+Jusqu'au 8 décembre, l'index livré avait été construit avec `--skip-vision` et
+ne contenait **aucun** LaTeX : la mitigation de R-02 existait dans le code et
+n'avait jamais été appliquée à l'index démontré. Reconstruit avec la passe
+vision, mêmes trente questions, même garde-fou, même prompt, **seul le texte de
+l'index change** :
+ 
+| | Index sans vision | Index avec vision |
+|---|---|---|
+| Répond quand il doit | 27/27 | 27/27 |
+| Refuse quand il doit | 3/3 | 3/3 |
+| Unité citée contenant la réponse | 26/27 | 26/27 |
+| Citation bien formée | 27/27 | 26/27 |
+| **Formule reprise, quand la page citée en porte une** | **4/10** | **6/10** |
+ 
+Le garde-fou se comporte à l'identique sur les deux index et aucune des 55
+questions de calibration ne change de verdict : c'est ce qui fait de cette
+comparaison une expérience à une seule variable. La citation perdue est un
+dérapage du modèle, `p. 11 7` avec une espace dans le numéro de page, sur une
+page que la vision n'a pas touchée. Interrogé sur l'indice de réfraction, le
+tuteur écrivait *« n s'obtient en divisant c par v »* ; il écrit maintenant la
+formule.
+ 
 ---
  
 ## Démarrage (objectif : moins de 30 minutes)
@@ -81,19 +148,22 @@ python -m venv .venv && .venv\Scripts\activate     # Windows
 pip install -r requirements-min.txt                 # ~30 Mo
  
 bash scripts/fetch_corpus.sh                        # PDF du REB, ~95 Mo
-python scripts/build_index.py --skip-vision --no-embeddings
+cp .env.example .env                                # puis ajouter GOOGLE_API_KEY
+python scripts/build_index.py --wide-damage         # ~10 min, 60 appels vision
  
-cp .env.example .env                                # puis ajouter les clés
 uvicorn src.api.main:app --reload
 ```
  
-Trois options rendent le premier lancement léger :
+Pour essayer le projet sans clé d'API, ajoute `--skip-vision` : l'index se
+construit en trois minutes environ et les équations restent dégradées. Les
+options ci-dessous allègent le premier lancement :
  
 | Option                   | Effet                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `--skip-vision`        | aucun appel à un modèle vision, donc **aucune clé d'API** ; les équations restent dégradées |
 | `--no-embeddings`      | index lexical BM25 seul, donc **pas de téléchargement de torch** (2,5 Go économisés)          |
-| `--limit-units 3,9,10` | n'indexe que les trois unités sans aucune équation cassée                                            |
+| `--limit-units 3,9,10` | n'indexe que les trois unités sans aucune équation cassée |
+| `--wide-damage` | transcrit aussi les pages ne portant qu'**une seule** équation éclatée, que le détecteur rate (R-02) |
  
 La qualité de recherche complète demande `pip install -r requirements.txt` et un
 lancement sans `--no-embeddings`. La transcription des équations demande
@@ -149,6 +219,15 @@ Les unités 3, 9 et 10 sont en prose pure et s'indexent parfaitement sans aucun
 traitement. C'est ce qui détermine l'ordre de réduction dans
 `docs/01_workplan.md`.
  
+**Le détecteur sous-compte, et c'est mesuré.** Il ne retient une page que si
+elle porte plusieurs suites de glyphes éclatés, donc une page à formule unique
+lui échappe : 57 pages en portent au moins une, contre les 47 comptées
+ci-dessus. Les trois qu'il rate dans l'unité 7 sont les pages imprimées 132,
+137 et 142, le rapport de spires et la perte en ligne. `--wide-damage` les
+ajoute, d'où les 60 pages transcrites à la reconstruction au lieu de 47. Le
+chiffre d'origine reste dans le tableau parce que toutes les mesures publiées
+avant le 8 décembre ont été faites contre lui.
+ 
 ---
  
 ## Table des livrables
@@ -161,7 +240,7 @@ Les éléments marqués partiels ou absents le sont volontairement.
 | Exigence du challenge | Emplacement | État |
 |---|---|---|
 | Plan de travail 10 jours + plan de réduction | `docs/01_workplan.md` | fait |
-| Registre des risques | `docs/02_risk_register.md` | fait — 28 entrées |
+| Registre des risques | `docs/02_risk_register.md` | fait — 31 entrées |
 | Schéma d'architecture | `docs/03_architecture.md` | fait |
 | Grille d'évaluation, 30 questions, 20 items bilingues | `docs/04_evaluation_protocol.md`, `eval/` | fait |
 | Comparaison de 3 modèles | `docs/05_evaluation_results.md` | **deux modèles** — Claude exige une clé payante que ce projet n'a pas |
@@ -173,9 +252,9 @@ Les éléments marqués partiels ou absents le sont volontairement.
 | Consigne pédagogique (indice avant réponse) | `src/rag/prompts.py` | fait, mesuré |
 | Bilingue EN / RW (+ FR) | `src/i18n/` | livré, **kinyarwanda non validé** |
 | Application web responsive, sélecteur de langue | `web/` | fait |
-| Authentification, rôles admin / enseignant / élève | `src/api/auth.py` | implémentée, **jamais exercée de bout en bout** |
+| Authentification, rôles admin / enseignant / élève | `src/api/auth.py`, `scripts/seed_roles.py` | **démontrée de bout en bout** — l'élève répond sans compte, l'enseignant voit les passages sources, l'administrateur voit en plus l'état de l'index et les seuils ; `/admin/status` refuse les deux autres rôles |
 | Build mobile utilisable hors ligne | — | **non construit** — réduit, voir `01_workplan.md` |
-| Application déployée | Hugging Face Space | **non déployée** |
+| Application déployée | [hbadir-rwanda-ai-tutor.hf.space](https://hbadir-rwanda-ai-tutor.hf.space) | **en ligne** |
 | Démo en direct de 7 minutes | `demo/` | **non enregistrée** |
  
 L'évaluation par des enseignants et l'accord inter-juges étaient prévus et sont
@@ -213,6 +292,9 @@ Le contenu pédagogique est la propriété du Gouvernement du Rwanda, publié pa
 contenu est cité. Ce dépôt ne contient **aucun contenu REB** : seulement les
 scripts qui le téléchargent et les métadonnées qui le décrivent.
  
-Le jeu d'évaluation, la chaîne d'extraction et le glossaire terminologique
-produits par ce projet sont des travaux originaux, diffusés ouvertement.
+Le jeu d'évaluation et la chaîne d'extraction produits par ce projet sont des
+travaux originaux, diffusés ouvertement. Il n'y a pas de glossaire
+terminologique kinyarwanda ici : combler ce manque partirait des jeux de
+données éducatifs anglais-kinyarwanda publiés par Digital Umuganda et CLEAR
+Global, et c'est une extension listée dans `docs/08_recommendation_memo.md`.
  

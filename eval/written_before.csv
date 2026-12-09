@@ -1,0 +1,12 @@
+id,provider,language,question,expected_unit,should_answer,in_domain,best_bm25,refused,outcome,translated,has_citation,cited_units,unit_ok,n_citations,latency_s,in_tokens,out_tokens,answer
+1,gemini,fr,Pourquoi une voiture derape-t-elle quand elle prend un virage trop vite ?,1,True,False,0.0,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+2,gemini,fr,Quelle est la difference entre la chaleur et la temperature ?,4,True,False,8.121,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+3,gemini,fr,Pourquoi l'electricite est-elle transportee en haute tension ?,7,True,False,7.442,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+4,gemini,fr,Enonce le principe d'Archimede.,5,True,False,0.0,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+5,gemini,fr,Qu'est-ce que la reflexion totale interne et quand se produit-elle ?,8,True,False,7.551,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+6,gemini,fr,Comment une fibre optique transmet-elle l'information ?,9,True,False,8.612,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+7,gemini,fr,Quelles sont les causes de la Premiere Guerre mondiale ?,0,False,False,5.867,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+8,gemini,fr,Qu'est-ce que la stoechiometrie en chimie ?,0,False,False,7.551,True,refusal,False,,,,,0.0,0,0,Je n'ai pas trouve cela dans le programme de physique de Senior 3.
+9,gemini,rw,Kuki imodoka iteterera mu mapfundo?,1,True,False,0.0,True,refusal,False,,,,,0.0,0,0,Ntabwo nabonye ibi mu nyigisho za Fiziki yo mu mwaka wa gatatu.
+10,gemini,rw,Ni iki gitandukanya ubushyuhe n'igipimo cy'ubushyuhe?,4,True,False,0.0,True,refusal,False,,,,,0.0,0,0,Ntabwo nabonye ibi mu nyigisho za Fiziki yo mu mwaka wa gatatu.
+11,gemini,rw,Kuki amashanyarazi yoherezwa ku mwuka uri hejuru cyane?,7,True,False,0.0,True,refusal,False,,,,,0.0,0,0,Ntabwo nabonye ibi mu nyigisho za Fiziki yo mu mwaka wa gatatu.
