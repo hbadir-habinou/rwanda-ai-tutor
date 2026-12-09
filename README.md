@@ -39,14 +39,14 @@ about a minute while the embedding model is read back from cache.
 
 ## Why this design
 
-Rwandan secondary science is published **in English only** this was verified
+Rwandan secondary science is published **in English only**. This was verified
 against the REB e-learning platform, including primary-level science (see
 `docs/sources/RESOURCES.md`). Kinyarwanda appears only as a *subject*, never as
 a language of science instruction.
 
 The tutor therefore **retrieves in English and explains in the learner's
 language**. This is not a workaround: it is the exact scenario the project
-concept note describes a learner meets content in English and needs the
+concept note describes: a learner meets content in English and needs the
 explanation in Kinyarwanda.
 
 ```mermaid
@@ -66,7 +66,7 @@ flowchart LR
 
 ## Measured results
 
-Thirty questions 27 in syllabus, 3 outside it same index, same gate, same
+Thirty questions, 27 in syllabus and 3 outside it. Same index, same gate, same
 prompt, one variable changed. Full detail and the raw CSVs in
 `docs/05_evaluation_results.md` and `eval/`.
 
@@ -79,7 +79,7 @@ prompt, one variable changed. Full detail and the raw CSVs in
 | Median latency                      | **2 s**         | **151 s**   |
 | Physics errors (author's reading)   | 0                     | 6/27              |
 
-The first three rows are identical because they do not depend on the model
+The first three rows are identical because they do not depend on the model:
 that is the evidence the benchmark isolates one variable. The single unit
 mismatch is the same question in both runs.
 
@@ -88,8 +88,8 @@ injection, fifteen refused by the gate, seven declined by the model in its own
 words. Asked what page 500 of the textbook says, the tutor replied that the book
 ends at page 216 rather than inventing a page (`docs/06_redteam_log.md`).
 
-**The local model is not deployable.** Not because 151 seconds is slow a
-learner without connectivity would accept that but because six of its
+**The local model is not deployable.** Not because 151 seconds is slow (a
+learner without connectivity would accept that) but because six of its
 twenty-seven answers contain a physics or arithmetic error.
 
 ### Questions written in Kinyarwanda and French
@@ -176,9 +176,9 @@ an existing environment from another project will cause dependency conflicts.
 
 ### Any REB subject, not just Physics
 
-Nothing in this pipeline is hand-written for one textbook. The unit map which
+Nothing in this pipeline is hand-written for one textbook. The unit map, which
 gives every chunk its unit number, title and page, and therefore makes citation
-possible is **derived from the PDF**, not authored by hand:
+possible, is **derived from the PDF**, not authored by hand:
 
 ```bash
 python scripts/build_unit_map.py data/raw/S3_Chemistry_SB.pdf
@@ -254,7 +254,7 @@ made against it.
 
 ## Deliverables map
 
-Every item required by the challenge, and where it lives.
+
 
 Every item required by the challenge, where it lives, and what state it is in.
 Items marked partial or missing are marked that way on purpose.
@@ -262,11 +262,11 @@ Items marked partial or missing are marked that way on purpose.
 | Challenge requirement                                  | Location                                                                  | State                                                                                                                                                                                                          |
 | ------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 10-day work plan + de-scoping plan                     | `docs/01_workplan.md`                                                   | done                                                                                                                                                                                                           |
-| Risk register (privacy, bias, over-reliance, cheating) | `docs/02_risk_register.md`                                              | done 31 entries                                                                                                                                                                                             |
+| Risk register (privacy, bias, over-reliance, cheating) | `docs/02_risk_register.md`                                              | done, 31 entries                                                                                                                                                                                             |
 | Architecture diagram                                   | `docs/03_architecture.md`                                               | done                                                                                                                                                                                                           |
 | Evaluation rubric, 30 questions, 20 bilingual items    | `docs/04_evaluation_protocol.md`, `eval/`                             | done                                                                                                                                                                                                           |
-| Three-model comparison                                 | `docs/05_evaluation_results.md`                                         | **two models** Claude needs a paid key this project does not have                                                                                                                                     |
-| 25 adversarial prompts, guardrails, re-test            | `docs/06_redteam_log.md`                                                | done  cloud model only                                                                                                                                                                                       |
+| Three-model comparison                                 | `docs/05_evaluation_results.md`                                         | **two models**. Claude needs a paid key this project does not have                                                                                                                                     |
+| 25 adversarial prompts, guardrails, re-test            | `docs/06_redteam_log.md`                                                | done, cloud model only                                                                                                                                                                                       |
 | Cost and latency at 10,000 learners × 20 questions    | `docs/07_cost_latency.md`                                               | done                                                                                                                                                                                                           |
 | 2-page recommendation memo                             | `docs/08_recommendation_memo.md`                                        | done                                                                                                                                                                                                           |
 | Team logbook                                           | `docs/09_logbook.md`                                                    | done                                                                                                                                                                                                           |
@@ -274,8 +274,8 @@ Items marked partial or missing are marked that way on purpose.
 | Pedagogical prompt (hints before answers)              | `src/rag/prompts.py`                                                    | done, measured                                                                                                                                                                                                 |
 | Bilingual support EN / RW (+ FR)                       | `src/i18n/`                                                             | shipped, **Kinyarwanda unvalidated**                                                                                                                                                                     |
 | Responsive web app, language selector                  | `web/`                                                                  | done                                                                                                                                                                                                           |
-| Strong auth with admin / teacher / student roles       | `src/api/auth.py`, `scripts/seed_roles.py`                            | **demonstrated end to end**  learner answers with no account, teacher sees the source passages, admin additionally sees index state and gate thresholds; `/admin/status` refuses the other two roles |
-| Offline-capable mobile build                           |                                                                         | **not built**  de-scoped, see `01_workplan.md`                                                                                                                                                       |
+| Strong auth with admin / teacher / student roles       | `src/api/auth.py`, `scripts/seed_roles.py`                            | **demonstrated end to end**. A learner answers with no account, teacher sees the source passages, admin additionally sees index state and gate thresholds; `/admin/status` refuses the other two roles |
+| Offline-capable mobile build                           |                                                                         | **not built**, de-scoped, see `01_workplan.md`                                                                                                                                                       |
 | Deployed app                                           | [hbadir-rwanda-ai-tutor.hf.space](https://hbadir-rwanda-ai-tutor.hf.space) | **live**                                                                                                                                                                                                 |
 | 7-minute live demo                                     | `demo/`                                                                 | **not recorded**                                                                                                                                                                                         |
 
@@ -291,12 +291,12 @@ rater replied within the window. The rubric scores in
 | ------------------------- | ------------------------------------- | ------------------------------------- |
 | `gemini-3.5-flash-lite` | cloud - benchmark and red team       | measured                              |
 | `gemma3` via Ollama     | local / offline, hardware-constrained | measured                              |
-| Claude                    | cloud quality reference               | **not run**  needs a paid key |
+| Claude                    | cloud quality reference               | **not run**, needs a paid key |
 
 Flash-Lite rather than Flash is a consequence, not a preference: the free tier
 allows roughly 20 requests a day on a Flash model and about 500 on Flash-Lite,
 and a thirty-question evaluation does not fit in twenty. It is also the honest
-comparison Flash-Lite is the cloud model a budget-constrained deployment could
+comparison: Flash-Lite is the cloud model a budget-constrained deployment could
 actually sustain.
 
 The local model ran on a 2016 laptop GPU with 2 GB of VRAM, which cannot hold a
@@ -310,7 +310,7 @@ deployable hardware, not an inconvenience. Detail in
 
 Curriculum content is the property of the Government of Rwanda, published by the
 **Rwanda Basic Education Board (REB)**. REB must be credited wherever the content
-is quoted. This repository contains **no REB content** only the scripts that
+is quoted. This repository contains **no REB content**, only the scripts that
 fetch it and the metadata describing it.
  
 The evaluation set, the extraction pipeline and the terminology glossary
