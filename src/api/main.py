@@ -88,11 +88,24 @@ def health():
 VOIT_LES_PASSAGES = ("teacher", "admin")
 
 
+def modele_local_dispo() -> bool:
+    """Le modele local tourne sur la machine de l'ecole, pas sur un hebergeur.
+
+    Un conteneur heberge n'a pas d'Ollama et ne peut pas joindre celui d'un
+    portable : proposer le choix a l'eleve, c'est lui promettre une erreur qui
+    ressemblera a une panne. LOCAL_MODEL=off le retire de l'interface sans
+    toucher au code ni a la comparaison des modeles, qui reste mesuree en local.
+    """
+    return os.environ.get("LOCAL_MODEL", "on").strip().lower() not in (
+        "0", "off", "false", "no")
+
+
 @app.get("/me")
 def me(user: User = Depends(current_user)):
     """Qui est connecte, et avec quel role. L'interface s'y adapte."""
     return {"uid": user.uid, "email": user.email, "role": user.role,
-            "sees_passages": user.role in VOIT_LES_PASSAGES}
+            "sees_passages": user.role in VOIT_LES_PASSAGES,
+            "local_model": modele_local_dispo()}
 
 
 @app.get("/admin/status")

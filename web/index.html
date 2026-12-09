@@ -1296,6 +1296,13 @@
             m[0].querySelector('small').textContent = t('modelCloudHint');
             m[1].querySelector('span').textContent = t('modelLocal');
             m[1].querySelector('small').textContent = t('modelLocalHint');
+            // Le modele local tourne sur la machine de l'ecole. Un hebergeur n'a
+            // pas d'Ollama, donc c'est le serveur qui dit s'il faut proposer le
+            // choix : sinon l'eleve choisit une option qui ne peut qu'echouer, et
+            // lit un message de panne la ou il n'y a qu'une architecture.
+            const local = !moi || moi.local_model !== false;
+            m[1].style.display = local ? '' : 'none';
+            if (!local && provider === 'ollama') provider = 'gemini';
             $('#modelname').textContent = provider === 'ollama' ? t('modelLocal') : t('modelCloud');
         }
 
