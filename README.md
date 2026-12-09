@@ -1,4 +1,4 @@
-# Rwanda AI Tutor — Grounded Physics Tutor for Rwandan Secondary Learners
+# Rwanda AI Tutor - Grounded Physics Tutor for Rwandan Secondary Learners
  
 A curriculum-grounded AI tutor for **Senior 3 Physics** in the Rwandan education
 system, answering in **English, Kinyarwanda and French**, citing the page it
